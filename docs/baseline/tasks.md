@@ -3,7 +3,7 @@
 This index breaks the development of **Sin Excusas v1** into ordered, self-contained tasks. Completing **every task** in this list results in a fully functional Android APK that satisfies [`../SPEC.md`](../SPEC.md). The product spec is the source of truth; each task references the spec sections it implements.
 
 - **Task files:** [`./tasks/`](./tasks/) — one Markdown file per task (`NN-kebab-case.md`).
-- **Overall progress:** `10 / 27` tasks done.
+- **Overall progress:** `15 / 27` tasks done.
 
 ## How to use this baseline
 
@@ -41,11 +41,11 @@ This index breaks the development of **Sin Excusas v1** into ordered, self-conta
 
 | # | Task file | Summary | Depends on | Spec | Status |
 |---|---|---|---|---|---|
-| 11 | [`11-design-system-and-copy.md`](./tasks/11-design-system-and-copy.md) | Theme tokens, UI primitives, Spanish copy module `src/i18n/es.ts`, Jest setup | 01 | §9, AGENTS UI guidelines | todo |
-| 12 | [`12-data-layer-and-auth-infra.md`](./tasks/12-data-layer-and-auth-infra.md) | Supabase client with secure storage, date/business-day helpers, error mapping, query keys, providers, unit tests | 10, 11 | §3.2, §6, §7.1, §9 | todo |
-| 13 | [`13-auth-and-login.md`](./tasks/13-auth-and-login.md) | Auth provider, Google OAuth (PKCE) flow, login screen, route guards, sign out | 11, 12 | §7.1, §9 | todo |
-| 14 | [`14-household-onboarding.md`](./tasks/14-household-onboarding.md) | Create household and join-with-code screens, household/membership provider | 13 | §6.1, §2.2.2 | todo |
-| 15 | [`15-app-shell.md`](./tasks/15-app-shell.md) | Tab navigation by role, Realtime invalidation, profile/sign-out, error boundaries | 14 | §4.2, §6.7, §7.2 | todo |
+| 11 | [`11-design-system-and-copy.md`](./tasks/11-design-system-and-copy.md) | Theme tokens, UI primitives, Spanish copy module `src/i18n/es.ts`, Jest setup | 01 | §9, AGENTS UI guidelines | done |
+| 12 | [`12-data-layer-and-auth-infra.md`](./tasks/12-data-layer-and-auth-infra.md) | Supabase client with secure storage, date/business-day helpers, error mapping, query keys, providers, unit tests | 10, 11 | §3.2, §6, §7.1, §9 | done |
+| 13 | [`13-auth-and-login.md`](./tasks/13-auth-and-login.md) | Auth provider, Google OAuth (PKCE) flow, login screen, route guards, sign out | 11, 12 | §7.1, §9 | done |
+| 14 | [`14-household-onboarding.md`](./tasks/14-household-onboarding.md) | Create household and join-with-code screens, household/membership provider | 13 | §6.1, §2.2.2 | done |
+| 15 | [`15-app-shell.md`](./tasks/15-app-shell.md) | Tab navigation by role, Realtime invalidation, profile/sign-out, error boundaries | 14 | §4.2, §6.7, §7.2 | done |
 
 ### Phase 3 — Features
 
