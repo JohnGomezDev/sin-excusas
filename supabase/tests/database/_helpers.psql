@@ -1,0 +1,141 @@
+-- Shared test helpers, included inside each test transaction via \ir.
+
+create schema if not exists tests;
+grant usage on schema tests to authenticated, anon;
+
+create or replace function tests.jwt_claims(p_user uuid)
+returns text
+language sql
+immutable
+as $$
+  select json_build_object(
+    'sub', p_user,
+    'role', 'authenticated',
+    'aud', 'authenticated'
+  )::text;
+$$;
+
+create or replace function tests.act_as(p_user uuid)
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_user::text, true);
+  perform set_config('request.jwt.claims', tests.jwt_claims(p_user), true);
+end;
+$$;
+
+create or replace function tests.clear_claims()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
+-- Creates an auth user; the auth.users trigger creates/updates its profile.
+create or replace function tests.create_user(
+  p_full_name text,
+  p_email text default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := extensions.gen_random_uuid();
+  v_email text := coalesce(
+    p_email,
+    'test-' || replace(v_id::text, '-', '') || '@example.test'
+  );
+begin
+  insert into auth.users (
+    id,
+    instance_id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    created_at,
+    updated_at,
+    confirmation_token,
+    email_change,
+    email_change_token_new,
+    recovery_token
+  )
+  values (
+    v_id,
+    '00000000-0000-0000-0000-000000000000'::uuid,
+    'authenticated',
+    'authenticated',
+    v_email,
+    '',
+    now(),
+    '{"provider":"google","providers":["google"]}'::jsonb,
+    jsonb_build_object(
+      'full_name', p_full_name,
+      'avatar_url', 'https://example.test/avatar.png'
+    ),
+    now(),
+    now(),
+    '',
+    '',
+    '',
+    ''
+  );
+
+  return v_id;
+end;
+$$;
+
+-- Executes SQL and returns {state,message,detail,hint}; useful to assert
+-- structured errors (codes + detail) without aborting the test transaction.
+create or replace function tests.error_details(p_sql text)
+returns jsonb
+language plpgsql
+as $$
+declare
+  v_state text;
+  v_message text;
+  v_detail text;
+  v_hint text;
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    get stacked diagnostics
+      v_state = returned_sqlstate,
+      v_message = message_text,
+      v_detail = pg_exception_detail,
+      v_hint = pg_exception_hint;
+    return jsonb_build_object(
+      'state', v_state,
+      'message', v_message,
+      'detail', v_detail,
+      'hint', v_hint
+    );
+  end;
+
+  return jsonb_build_object('state', 'OK');
+end;
+$$;
+
+create or replace function tests.business_date(p_household_id uuid)
+returns date
+language sql
+stable
+as $$
+  select public.household_business_date(p_household_id);
+$$;
+
+create or replace function tests.window_end(p_household_id uuid)
+returns date
+language sql
+stable
+as $$
+  select public.household_window_end(p_household_id);
+$$;
