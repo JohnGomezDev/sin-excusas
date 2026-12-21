@@ -22,7 +22,7 @@ This index breaks the development of **Sin Excusas v1** into ordered, self-conta
 | # | Task file | Summary | Depends on | Spec | Status |
 |---|---|---|---|---|---|
 | 01 | [`01-project-bootstrap.md`](./tasks/01-project-bootstrap.md) | Git repo, Expo + TypeScript scaffold, app config, tooling, README | — | §3.1, §3.2, §3.5, §9 | done |
-| 02 | [`02-eas-dev-build.md`](./tasks/02-eas-dev-build.md) | EAS project link, env vars, FCM credentials, first development build on device (**👤 user**) | 01 | §3.4, §3.5, §8.2 | blocked (EAS login / device) |
+| 02 | [`02-eas-dev-build.md`](./tasks/02-eas-dev-build.md) | EAS project link, env vars, FCM credentials, first development build on device (**👤 user**) | 01 | §3.4, §3.5, §8.2 | in progress |
 
 ### Phase 1 — Backend (Supabase)
 
