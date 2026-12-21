@@ -24,6 +24,7 @@ select throws_ok(
     :'hh1', :'u_member', 'member'
   ),
   '23505',
+  null,
   'one household per user is enforced'
 );
 
@@ -33,6 +34,7 @@ select throws_ok(
     :'hh1', :'u_outsider', 'admin'
   ),
   '23505',
+  null,
   'at most one admin per household'
 );
 
@@ -42,6 +44,7 @@ select throws_ok(
     :'hh1', :'u_outsider', 'owner'
   ),
   '23514',
+  null,
   'invalid member role is rejected'
 );
 
@@ -51,12 +54,14 @@ select id as hh2 from public.create_household('Hogar Dos') \gset
 select throws_ok(
   format('update public.households set invite_code = %L where id = %L', :'code1', :'hh2'),
   '23505',
+  null,
   'invite codes are unique'
 );
 
 select throws_ok(
   format('update public.households set reminder_hour = 24 where id = %L', :'hh1'),
   '23514',
+  null,
   'reminder_hour must be between 0 and 23'
 );
 
@@ -68,18 +73,21 @@ select id as task1 from public.create_task('Aseo') \gset
 select throws_ok(
   format('insert into public.tasks (household_id, name) values (%L, %L)', :'hh1', 'aseo'),
   '23505',
+  null,
   'task names are unique per household case-insensitively'
 );
 
 select throws_ok(
   format('insert into public.tasks (household_id, name) values (%L, %L)', :'hh1', '   '),
   '23514',
+  null,
   'blank task name is rejected'
 );
 
 select throws_ok(
   format('insert into public.tasks (household_id, name) values (%L, %L)', :'hh1', repeat('a', 51)),
   '23514',
+  null,
   'task name longer than 50 characters is rejected'
 );
 
@@ -91,6 +99,7 @@ select throws_ok(
     :'hh1', :'task1', :'u_member', 'one_off'
   ),
   '23514',
+  null,
   'one-off assignment with weekday is rejected'
 );
 
@@ -100,6 +109,7 @@ select throws_ok(
     :'hh1', :'task1', :'u_member', 'recurring'
   ),
   '23514',
+  null,
   'recurring assignment with occurrence_date is rejected'
 );
 
@@ -124,6 +134,7 @@ select throws_ok(
     :'hh1', :'task1', :'u_member', :'today'
   ),
   '23505',
+  null,
   'same task/person/day is rejected by the unique constraint'
 );
 
@@ -146,6 +157,7 @@ select throws_ok(
     :'hh1', :'task1', :'u_admin', :'u_member', :'today'::date + 1, :'today', 'invalid_status'
   ),
   '23514',
+  null,
   'invalid swap status is rejected'
 );
 
@@ -183,6 +195,7 @@ select throws_ok(
     :'hh1', :'u_admin', 'daily_reminder', :'today'
   ),
   '23505',
+  null,
   'notification_log is unique per user/type/business date'
 );
 
@@ -194,6 +207,7 @@ select throws_ok(
     :'u_member', 'ExponentPushToken[test-shared]'
   ),
   '23505',
+  null,
   'expo_token is unique across users'
 );
 

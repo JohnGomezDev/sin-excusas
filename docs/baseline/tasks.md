@@ -3,7 +3,7 @@
 This index breaks the development of **Sin Excusas v1** into ordered, self-contained tasks. Completing **every task** in this list results in a fully functional Android APK that satisfies [`../SPEC.md`](../SPEC.md). The product spec is the source of truth; each task references the spec sections it implements.
 
 - **Task files:** [`./tasks/`](./tasks/) — one Markdown file per task (`NN-kebab-case.md`).
-- **Overall progress:** `0 / 27` tasks done.
+- **Overall progress:** `8 / 27` tasks done.
 
 ## How to use this baseline
 
@@ -28,14 +28,14 @@ This index breaks the development of **Sin Excusas v1** into ordered, self-conta
 
 | # | Task file | Summary | Depends on | Spec | Status |
 |---|---|---|---|---|---|
-| 03 | [`03-supabase-households.md`](./tasks/03-supabase-households.md) | Supabase CLI workflow, profiles, households, members, invite codes, onboarding RPCs, RLS | 01 | §6.1, §7.1, §7.2 | todo |
-| 04 | [`04-tasks-assignments-occurrences.md`](./tasks/04-tasks-assignments-occurrences.md) | Task catalog, assignments, occurrences, generation window, admin RPCs, duplicate rule, RLS | 03 | §6.2, §6.3, §6.7, §7.2 | todo |
-| 05 | [`05-completion.md`](./tasks/05-completion.md) | Complete/uncomplete occurrence RPCs and business-day rules | 04 | §6.4, §6.7 | todo |
-| 06 | [`06-swaps.md`](./tasks/06-swaps.md) | Swap requests schema, propose/respond/cancel RPCs, revalidation, expiration, history | 04, 05 | §6.5, §7.2 | todo |
-| 07 | [`07-member-expulsion-and-settings.md`](./tasks/07-member-expulsion-and-settings.md) | Expel member (with swap reversion and conflict block), reminder-hour and household settings RPCs | 03, 04, 05, 06 | §6.1.5, §6.6.1, §6.3.7 | todo |
-| 08 | [`08-push-backend.md`](./tasks/08-push-backend.md) | `send-push` Edge Function, push tokens, reminder log, hourly cron, swap notifications | 06, 07 | §6.6, §3.3, §3.4 | todo |
-| 09 | [`09-backend-tests.md`](./tasks/09-backend-tests.md) | SQL/RLS/RPC/constraint test suite and edge-case verification | 03–08 | §7.2, §8.3 | todo |
-| 10 | [`10-history-and-db-types.md`](./tasks/10-history-and-db-types.md) | Compliance/history data access and generated TypeScript database types | 04, 05, 09 | §6.4.8, §6.7 | todo |
+| 03 | [`03-supabase-households.md`](./tasks/03-supabase-households.md) | Supabase CLI workflow, profiles, households, members, invite codes, onboarding RPCs, RLS | 01 | §6.1, §7.1, §7.2 | done |
+| 04 | [`04-tasks-assignments-occurrences.md`](./tasks/04-tasks-assignments-occurrences.md) | Task catalog, assignments, occurrences, generation window, admin RPCs, duplicate rule, RLS | 03 | §6.2, §6.3, §6.7, §7.2 | done |
+| 05 | [`05-completion.md`](./tasks/05-completion.md) | Complete/uncomplete occurrence RPCs and business-day rules | 04 | §6.4, §6.7 | done |
+| 06 | [`06-swaps.md`](./tasks/06-swaps.md) | Swap requests schema, propose/respond/cancel RPCs, revalidation, expiration, history | 04, 05 | §6.5, §7.2 | done |
+| 07 | [`07-member-expulsion-and-settings.md`](./tasks/07-member-expulsion-and-settings.md) | Expel member (with swap reversion and conflict block), reminder-hour and household settings RPCs | 03, 04, 05, 06 | §6.1.5, §6.6.1, §6.3.7 | done |
+| 08 | [`08-push-backend.md`](./tasks/08-push-backend.md) | `send-push` Edge Function, push tokens, reminder log, hourly cron, swap notifications | 06, 07 | §6.6, §3.3, §3.4 | done |
+| 09 | [`09-backend-tests.md`](./tasks/09-backend-tests.md) | SQL/RLS/RPC/constraint test suite and edge-case verification | 03–08 | §7.2, §8.3 | done |
+| 10 | [`10-history-and-db-types.md`](./tasks/10-history-and-db-types.md) | Compliance/history data access and generated TypeScript database types | 04, 05, 09 | §6.4.8, §6.7 | done |
 
 ### Phase 2 — App foundations and authentication
 

@@ -5,9 +5,9 @@
   "description": "Sin Excusas — household chore assignments Android app (backend workspace)",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test:db": "supabase test db --remote",
+    "test:db": "supabase test db --remote --yes",
     "db:types": "supabase gen types typescript --remote --schema public > src/types/database.ts",
-    "db:push": "supabase db push --remote"
+    "db:push": "supabase db push --remote --yes"
   },
   "devDependencies": {
     "supabase": "^3.7.0",

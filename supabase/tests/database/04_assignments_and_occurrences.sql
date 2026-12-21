@@ -33,12 +33,12 @@ from public.create_recurring_assignment(:'task_aseo', :'u_member', :'wd_today'::
 
 select count(*) as aseo_expected
 from generate_series(:'today'::date, :'window_end'::date, interval '1 day') d
-where extract(isodow from d)::int = :wd_today
+where extract(isodow from d)::int = :'wd_today'::int
 \gset
 
-select string_agg(d::text, ',' order by d) as aseo_dates
+select string_agg(d::date::text, ',' order by d) as aseo_dates
 from generate_series(:'today'::date, :'window_end'::date, interval '1 day') d
-where extract(isodow from d)::int = :wd_today
+where extract(isodow from d)::int = :'wd_today'::int
 \gset
 
 select is(

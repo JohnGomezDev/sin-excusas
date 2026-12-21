@@ -167,7 +167,7 @@ curl -X POST "https://<project-ref>.supabase.co/functions/v1/send-push" \
 
 ## Database tests (`supabase/tests/database/`)
 
-- Run with `npm run test:db` (`supabase test db --remote` against the linked project; needs the `pgtap` extension, which the CLI manages for test runs — if running manually, `create extension if not exists pgtap;`).
+- Run with `npm run test:db` (`supabase test db --remote --yes` against the linked project). The CLI runs `pg_prove` via Docker; if Docker is unavailable, run the same `.sql` files with `psql`/`pg_prove` against the project connection. Requires the `pgtap` extension (`create extension if not exists pgtap with schema extensions;`).
 - Shared helpers in `_helpers.psql` (included with `\ir`, not a `.sql` test file): create auth users (trigger creates profiles), set JWT claims (`tests.act_as`), capture structured errors (`tests.error_details`).
 - Test files cover constraints, RLS/grants, onboarding/catalog, assignments/occurrences/conflicts, completion and household-timezone midnight boundaries, swaps/revalidation/cascades/date expiry, expulsion/reversion/conflict, reminder hour, and compliance. All fixtures roll back.
 
@@ -179,4 +179,5 @@ The onboarding and RLS verification snippets live as executable assertions in `0
 
 - **Supabase config format:** current CLI v3 writes `supabase/config.jsonc`; the legacy `config.toml` is not used.
 - **No hardcoded project ref or secrets in migrations.** Vault lookup is dynamic; if the two Vault secrets are absent, `notify_swap_event` / `run_hourly_reminder` silently no-op so migrations and tests work before push credentials are configured.
+- **Detached occurrences in conflict detection:** `find_conflicting_dates` treats detached occurrences (`assignment_id = NULL`) as conflicts; migration `20261221130000_fix_conflict_detection_detached_occurrences.sql` fixes the NULL predicate bug found by the test suite.
 - **Date expiry tests** switch household timezone from `Etc/GMT+12` to `Pacific/Kiritimati` (26 hours apart) so the local business date always advances regardless of the time of day.
