@@ -3,7 +3,7 @@
 This index breaks the development of **Sin Excusas v1** into ordered, self-contained tasks. Completing **every task** in this list results in a fully functional Android APK that satisfies [`../SPEC.md`](../SPEC.md). The product spec is the source of truth; each task references the spec sections it implements.
 
 - **Task files:** [`./tasks/`](./tasks/) — one Markdown file per task (`NN-kebab-case.md`).
-- **Overall progress:** `9 / 27` tasks done.
+- **Overall progress:** `10 / 27` tasks done.
 
 ## How to use this baseline
 
@@ -22,7 +22,7 @@ This index breaks the development of **Sin Excusas v1** into ordered, self-conta
 | # | Task file | Summary | Depends on | Spec | Status |
 |---|---|---|---|---|---|
 | 01 | [`01-project-bootstrap.md`](./tasks/01-project-bootstrap.md) | Git repo, Expo + TypeScript scaffold, app config, tooling, README | — | §3.1, §3.2, §3.5, §9 | done |
-| 02 | [`02-eas-dev-build.md`](./tasks/02-eas-dev-build.md) | EAS project link, env vars, FCM credentials, first development build on device (**👤 user**) | 01 | §3.4, §3.5, §8.2 | in progress |
+| 02 | [`02-eas-dev-build.md`](./tasks/02-eas-dev-build.md) | EAS project link, env vars, FCM credentials, first development build on device (**👤 user**) | 01 | §3.4, §3.5, §8.2 | done |
 
 ### Phase 1 — Backend (Supabase)
 
