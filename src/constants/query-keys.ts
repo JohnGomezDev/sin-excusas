@@ -58,9 +58,13 @@ export const queryKeys = {
       [...queryKeys.compliance.all(householdId), from, to] as const,
   },
   history: {
-    all: (householdId: string) => queryKeys.compliance.all(householdId),
+    all: (householdId: string) => [householdRoot, householdId, 'history'] as const,
     byRange: (householdId: string, from: string, to: string) =>
-      queryKeys.compliance.byRange(householdId, from, to),
+      [...queryKeys.history.all(householdId), from, to] as const,
+  },
+  notifications: {
+    permission: () => ['notifications', 'permission'] as const,
+    registration: (userId: string | null) => ['notifications', 'registration', userId] as const,
   },
   pushTokens: {
     all: (userId: string | null) => ['push-tokens', userId] as const,

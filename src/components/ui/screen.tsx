@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -10,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { colors, layout } from '@/constants/theme';
+import { es } from '@/i18n/es';
 
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
@@ -18,6 +20,8 @@ type ScreenProps = PropsWithChildren<{
   contentContainerStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }>;
 
 const DEFAULT_EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
@@ -30,6 +34,8 @@ export function Screen({
   contentContainerStyle,
   style,
   testID,
+  onRefresh,
+  refreshing = false,
 }: ScreenProps) {
   if (scroll) {
     return (
@@ -47,6 +53,17 @@ export function Screen({
             ]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  colors={[colors.primary]}
+                  tintColor={colors.primary}
+                  accessibilityLabel={es.common.retry}
+                />
+              ) : undefined
+            }
           >
             {children}
           </ScrollView>

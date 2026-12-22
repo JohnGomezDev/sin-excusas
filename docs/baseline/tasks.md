@@ -3,7 +3,7 @@
 This index breaks the development of **Sin Excusas v1** into ordered, self-contained tasks. Completing **every task** in this list results in a fully functional Android APK that satisfies [`../SPEC.md`](../SPEC.md). The product spec is the source of truth; each task references the spec sections it implements.
 
 - **Task files:** [`./tasks/`](./tasks/) — one Markdown file per task (`NN-kebab-case.md`).
-- **Overall progress:** `15 / 27` tasks done.
+- **Overall progress:** `23 / 27` tasks done.
 
 ## How to use this baseline
 
@@ -51,15 +51,15 @@ This index breaks the development of **Sin Excusas v1** into ordered, self-conta
 
 | # | Task file | Summary | Depends on | Spec | Status |
 |---|---|---|---|---|---|
-| 16 | [`16-today-and-completion.md`](./tasks/16-today-and-completion.md) | "Hoy" screen, complete/uncomplete actions, overdue display | 15 | §6.4, §6.7 | todo |
-| 17 | [`17-calendar.md`](./tasks/17-calendar.md) | Weekly and monthly household calendar with day detail and status | 15 | §6.7 | todo |
-| 18 | [`18-admin-catalog.md`](./tasks/18-admin-catalog.md) | Admin task catalog: create, rename, delete (archive) | 15 | §6.2 | todo |
-| 19 | [`19-admin-assignments.md`](./tasks/19-admin-assignments.md) | Admin assignments: recurring/one-off rules, edits, conflicts, occurrence overrides | 15, 17, 18 | §6.3 | todo |
-| 20 | [`20-swaps.md`](./tasks/20-swaps.md) | Swap proposal wizard, inbox/sent, detail, accept/reject/cancel | 15 | §6.5 | todo |
-| 21 | [`21-members-and-settings.md`](./tasks/21-members-and-settings.md) | Members list, invite code share/regenerate, expel member, reminder hour | 15 | §6.1, §6.6.1 | todo |
-| 22 | [`22-notifications-client.md`](./tasks/22-notifications-client.md) | Push permission, channels, token registration, tap navigation, foreground handling | 13, 15 | §6.6 | todo |
-| 23 | [`23-history-and-compliance.md`](./tasks/23-history-and-compliance.md) | History/compliance screen per member and period | 10, 15 | §6.4.8 | todo |
-| 24 | [`24-branding-and-ux-polish.md`](./tasks/24-branding-and-ux-polish.md) | App icon/splash/notification icon, accessibility and UI polish pass | 16–23 | §9 | todo |
+| 16 | [`16-today-and-completion.md`](./tasks/16-today-and-completion.md) | "Hoy" screen, complete/uncomplete actions, overdue display | 15 | §6.4, §6.7 | done |
+| 17 | [`17-calendar.md`](./tasks/17-calendar.md) | Weekly and monthly household calendar with day detail and status | 15 | §6.7 | done |
+| 18 | [`18-admin-catalog.md`](./tasks/18-admin-catalog.md) | Admin task catalog: create, rename, delete (archive) | 15 | §6.2 | done |
+| 19 | [`19-admin-assignments.md`](./tasks/19-admin-assignments.md) | Admin assignments: recurring/one-off rules, edits, conflicts, occurrence overrides | 15, 17, 18 | §6.3 | done |
+| 20 | [`20-swaps.md`](./tasks/20-swaps.md) | Swap proposal wizard, inbox/sent, detail, accept/reject/cancel | 15 | §6.5 | done |
+| 21 | [`21-members-and-settings.md`](./tasks/21-members-and-settings.md) | Members list, invite code share/regenerate, expel member, reminder hour | 15 | §6.1, §6.6.1 | done |
+| 22 | [`22-notifications-client.md`](./tasks/22-notifications-client.md) | Push permission, channels, token registration, tap navigation, foreground handling | 13, 15 | §6.6 | done |
+| 23 | [`23-history-and-compliance.md`](./tasks/23-history-and-compliance.md) | History/compliance screen per member and period | 10, 15 | §6.4.8 | done |
+| 24 | [`24-branding-and-ux-polish.md`](./tasks/24-branding-and-ux-polish.md) | App icon/splash/notification icon, accessibility and UI polish pass | 16–23 | §9 | in progress |
 
 ### Phase 4 — Quality, release and acceptance
 

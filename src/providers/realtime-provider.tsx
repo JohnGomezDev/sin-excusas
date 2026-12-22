@@ -55,6 +55,16 @@ export function RealtimeProvider({ children }: PropsWithChildren) {
       )
       .on(
         'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'household_members',
+          filter: `user_id=eq.${userId}`,
+        },
+        () => scheduleInvalidation('household_members'),
+      )
+      .on(
+        'postgres_changes',
         { event: '*', schema: 'public', table: 'households', filter: `id=eq.${householdId}` },
         () => scheduleInvalidation('households'),
       )

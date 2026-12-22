@@ -1,8 +1,5 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { es } from '@/i18n/es';
+import { SwapsScreen } from '@/features/swaps/components/swaps-screen';
 
 export default function SwapsRoute() {
-  return (
-    <PlaceholderScreen icon="swap-horizontal-outline" description={es.swaps.comingSoonDescription} />
-  );
+  return <SwapsScreen />;
 }

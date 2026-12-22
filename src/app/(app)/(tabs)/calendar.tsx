@@ -1,8 +1,5 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { es } from '@/i18n/es';
+import { CalendarScreen } from '@/features/calendar/components/calendar-screen';
 
 export default function CalendarRoute() {
-  return (
-    <PlaceholderScreen icon="calendar-outline" description={es.calendar.comingSoonDescription} />
-  );
+  return <CalendarScreen />;
 }

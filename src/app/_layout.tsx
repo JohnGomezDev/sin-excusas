@@ -11,6 +11,7 @@ import { useHousehold } from '@/features/household/hooks/use-household';
 import { es } from '@/i18n/es';
 import { AuthProvider } from '@/providers/auth-provider';
 import { HouseholdProvider } from '@/providers/household-provider';
+import { NotificationProvider } from '@/providers/notification-provider';
 import { QueryProvider } from '@/providers/query-provider';
 
 export { AppErrorBoundary as ErrorBoundary } from '@/components/app-error-boundary';
@@ -84,7 +85,9 @@ export default function RootLayout() {
       <QueryProvider>
         <AuthProvider>
           <HouseholdProvider>
-            <RootNavigator />
+            <NotificationProvider>
+              <RootNavigator />
+            </NotificationProvider>
             <StatusBar style="dark" />
           </HouseholdProvider>
         </AuthProvider>

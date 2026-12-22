@@ -4,8 +4,21 @@ Android app to assign and track household chores ("quehaceres") among the member
 
 - Product specification: [`docs/SPEC.md`](./docs/SPEC.md) (Spanish)
 - Backend documentation: [`docs/BACKEND.md`](./docs/BACKEND.md)
+- Push notification manual testing: [`docs/PUSH_TESTING.md`](./docs/PUSH_TESTING.md)
 - Manual account setup: [`docs/accounts-setup.md`](./docs/accounts-setup.md) (Spanish)
 - Implementation baseline: [`docs/baseline/tasks.md`](./docs/baseline/tasks.md)
+
+## Features (v1)
+
+- Google Sign-In only (Supabase OAuth PKCE) with encrypted session storage.
+- Household onboarding: create a household or join with an 8-character invite code.
+- **Hoy**: the member's own tasks for the current business day in `America/Bogota`, complete/uncomplete actions, overdue read-only reminders, next 7 days and swap entry points.
+- **Calendario**: weekly and monthly household calendar with status/swapped indicators, day detail, completion/un-completion according to role, and admin occurrence overrides (reassign/delete). Navigation is bounded to the generation window (current month + next two months).
+- **Intercambios**: proposal wizard (own occurrence → member → eligible occurrence of the same task), received/sent inbox, request detail with accept/reject/cancel and revalidation handling.
+- **Administrar** (admin only): task catalog (create/rename/archive with consequences), recurring/one-off assignments with conflict dates, and household administration (members, expel with conflict details, invite code copy/share/regenerate, daily reminder hour).
+- **Hoy / Calendario / Historial**: completion history per member and week/month period with compliance percentages and occurrence detail.
+- Push notifications: contextual permission, Android channels (`reminders`, `swaps`), Expo push token registration/unregistration, foreground presentation, and tap navigation to Today or swap detail.
+- **Ajustes**: profile, household, read-only members list, history link, notification status and sign-out.
 
 ## Requirements
 
@@ -40,7 +53,7 @@ See [`.env.example`](./.env.example). Only the public Supabase URL and publishab
 | `npm run db:types` | Regenerate `src/types/database.ts` from the linked project |
 | `npm run test:db` | pgTAP database tests against the linked project (requires Docker or `psql`/`pg_prove`) |
 
-## EAS builds
+## Builds and release
 
 `eas.json` defines `development`, `preview` and `production` profiles, all producing APKs for Android (internal distribution; no Play Store).
 
@@ -49,6 +62,10 @@ npx eas-cli@latest build -p android --profile development
 npx eas-cli@latest build -p android --profile preview
 npx eas-cli@latest build -p android --profile production
 ```
+
+- **Native changes require a new build.** Branding assets (`app.json` icons/splash/notification icon) and native modules (`expo-notifications`, `expo-clipboard`) do not take effect via Metro reload alone; rebuild the development client (and later the production APK).
+- `google-services.json` must be present locally and configured as the `GOOGLE_SERVICES_JSON` EAS environment/file variable for cloud builds; it is never committed.
+- Production release: link/apply migrations to the production Supabase project, configure production `EXPO_PUBLIC_*` env vars in EAS, build the `production` APK and distribute the APK link manually to the household. After installing, accept notification permission on each device and verify push delivery with [`docs/PUSH_TESTING.md`](./docs/PUSH_TESTING.md).
 
 ## Backend workflow
 
@@ -62,16 +79,25 @@ npm run test:db
 
 See [`docs/BACKEND.md`](./docs/BACKEND.md) for the schema, RLS, RPC catalogue, error codes, push/Edge Function setup and cron jobs.
 
+## Architecture summary
+
+- **Server is the source of truth:** RLS, unique constraints and `security definer` RPCs enforce every business rule; the app maps stable error codes to Spanish copy in `src/i18n/es.ts`.
+- **Feature modules (`src/features/<feature>/`):** `api.ts` is the only Supabase boundary; types live in `types/*.types.ts`; TanStack Query hooks live in `hooks/`; pure business helpers in `lib/`; presentation helpers in `utils/`; UI in `components/`.
+- **State/data:** TanStack Query caches server state, mutations invalidate related views (`src/lib/query-invalidation.ts`), and Supabase Realtime invalidates the household scope on table changes (`src/providers/realtime-provider.tsx`).
+- **Dates:** all business dates are `YYYY-MM-DD` values evaluated in `America/Bogota` through `src/lib/dates.ts`; device timezone is never used for business logic.
+- **Theming:** light theme only; design tokens in `src/constants/theme.ts` and Spanish UI copy in `src/i18n/es.ts` (no scattered user-facing strings).
+
 ## Project structure
 
 ```text
 src/
   app/          # Expo Router routes (thin screens)
-  components/   # reusable presentational components
-  features/     # feature modules (api, types, hooks, components, utils, lib)
-  hooks/        # generic reusable hooks
-  lib/          # framework-agnostic helpers (supabase client, business dates, errors)
-  providers/    # auth, query client, notification providers
+  components/   # reusable presentational components (ui/)
+  features/     # auth, household, members, tasks, assignments, occurrences,
+                # calendar, swaps, notifications, history, settings
+  hooks/        # generic reusable hooks (e.g. business date)
+  lib/          # framework-agnostic helpers (supabase client, dates, errors, invalidation)
+  providers/    # auth, household, query, realtime, notifications
   constants/    # theme tokens, query keys, app config
   i18n/         # Spanish UI copy
   types/        # generated Supabase types + domain *.types.ts files

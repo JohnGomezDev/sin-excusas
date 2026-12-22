@@ -1,8 +1,5 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { es } from '@/i18n/es';
+import { TodayScreen } from '@/features/occurrences/components/today-screen';
 
 export default function TodayRoute() {
-  return (
-    <PlaceholderScreen icon="today-outline" description={es.today.comingSoonDescription} />
-  );
+  return <TodayScreen />;
 }

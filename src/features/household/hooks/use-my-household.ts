@@ -8,6 +8,7 @@ export function useMyHousehold(userId: string | null) {
     queryFn: fetchMyHousehold,
     enabled: Boolean(userId),
     staleTime: 0,
+    refetchInterval: 60_000,
     retry: 1,
   });
 }
