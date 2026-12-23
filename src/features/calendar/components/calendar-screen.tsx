@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AppText } from '@/components/ui/app-text';
@@ -18,10 +19,12 @@ import {
   colors,
   fontWeights,
   fontSizes,
+  iconSizes,
   layout,
   radii,
   spacing,
 } from '@/constants/theme';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useHousehold } from '@/features/household/hooks/use-household';
 import { CalendarDayAgenda } from '@/features/calendar/components/calendar-day-agenda';
 import { useHouseholdOccurrences } from '@/features/calendar/hooks/use-household-occurrences';
@@ -61,9 +64,10 @@ const MODE_OPTIONS: readonly SegmentedOption<CalendarMode>[] = [
 
 type DayDotsProps = {
   summary: CalendarDaySummary | undefined;
+  hasOwnTasks?: boolean;
 };
 
-function DayDots({ summary }: DayDotsProps) {
+function DayDots({ summary, hasOwnTasks = false }: DayDotsProps) {
   if (!summary || summary.total === 0) {
     return null;
   }
@@ -88,16 +92,39 @@ function DayDots({ summary }: DayDotsProps) {
           {formatMessage(es.calendar.moreTasks, { count: summary.total - 3 })}
         </AppText>
       ) : null}
+      {summary.swapped > 0 ? (
+        <Ionicons
+          name="swap-horizontal"
+          size={iconSizes.sm}
+          color={colors.info}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      ) : null}
+      {hasOwnTasks ? (
+        <Ionicons
+          name="person"
+          size={iconSizes.sm}
+          color={colors.primary}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      ) : null}
     </View>
   );
 }
 
 function DayLegend() {
-  const items: { label: string; color: string }[] = [
+  const items: {
+    label: string;
+    color: string;
+    icon?: 'swap-horizontal' | 'person';
+  }[] = [
     { label: es.occurrences.statusLabels.pending, color: colors.primary },
     { label: es.occurrences.statusLabels.completed, color: colors.success },
     { label: es.occurrences.statusLabels.overdue, color: colors.danger },
-    { label: es.common.status.swapped, color: colors.info },
+    { label: es.common.status.swapped, color: colors.info, icon: 'swap-horizontal' },
+    { label: es.calendar.dayCellOwnLegend, color: colors.primary, icon: 'person' },
   ];
   return (
     <Card style={styles.legendCard}>
@@ -107,7 +134,17 @@ function DayLegend() {
       <View style={styles.legendItems}>
         {items.map((item) => (
           <View key={item.label} style={styles.legendItem}>
-            <View style={[styles.dot, { backgroundColor: item.color }]} />
+            {item.icon ? (
+              <Ionicons
+                name={item.icon}
+                size={iconSizes.sm}
+                color={item.color}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
+            ) : (
+              <View style={[styles.dot, { backgroundColor: item.color }]} />
+            )}
             <AppText variant="caption" color={colors.textSecondary}>
               {item.label}
             </AppText>
@@ -123,8 +160,10 @@ function DayLegend() {
 
 export function CalendarScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { household } = useHousehold();
   const householdId = household?.id ?? null;
+  const userId = user?.id ?? null;
   const { businessDate, refreshBusinessDate } = useBusinessDate();
   const [mode, setMode] = useState<CalendarMode>('week');
   const [anchorDate, setAnchorDate] = useState<DateOnly>(businessDate);
@@ -306,13 +345,21 @@ export function CalendarScreen() {
                 const summary = summaries.get(date);
                 const isSelected = date === selectedDate;
                 const isToday = date === businessDate;
+                const hasOwnTasks = Boolean(
+                  userId && summary?.memberIds.includes(userId),
+                );
                 const dayNumber = Number(date.slice(8, 10));
                 return (
                   <Pressable
                     key={date}
                     onPress={() => setSelectedDate(date)}
                     accessibilityRole="button"
-                    accessibilityLabel={getDayCellAccessibilityLabel(date, summary, isSelected)}
+                    accessibilityLabel={getDayCellAccessibilityLabel(
+                      date,
+                      summary,
+                      isSelected,
+                      hasOwnTasks,
+                    )}
                     accessibilityState={{ selected: isSelected }}
                     style={({ pressed }) => [
                       styles.weekDayCell,
@@ -331,7 +378,7 @@ export function CalendarScreen() {
                     >
                       {dayNumber}
                     </AppText>
-                    <DayDots summary={summary} />
+                    <DayDots summary={summary} hasOwnTasks={hasOwnTasks} />
                   </Pressable>
                 );
               })}
@@ -363,6 +410,7 @@ export function CalendarScreen() {
               <CalendarDayAgenda
                 occurrences={selectedDayOccurrences}
                 businessDate={businessDate}
+                currentUserId={userId}
               />
             )}
           </View>
@@ -390,6 +438,9 @@ export function CalendarScreen() {
                     const summary = summaries.get(cell.date);
                     const isToday = cell.date === businessDate;
                     const isSelectable = isWithinGenerationWindow(cell.date, businessDate);
+                    const hasOwnTasks = Boolean(
+                      userId && summary?.memberIds.includes(userId),
+                    );
                     const dayNumber = Number(cell.date.slice(8, 10));
                     return (
                       <Pressable
@@ -400,7 +451,12 @@ export function CalendarScreen() {
                         }}
                         disabled={!isSelectable}
                         accessibilityRole="button"
-                        accessibilityLabel={getDayCellAccessibilityLabel(cell.date, summary)}
+                        accessibilityLabel={getDayCellAccessibilityLabel(
+                          cell.date,
+                          summary,
+                          false,
+                          hasOwnTasks,
+                        )}
                         accessibilityState={{ disabled: !isSelectable }}
                         style={({ pressed }) => [
                           styles.monthDayCell,
@@ -421,7 +477,7 @@ export function CalendarScreen() {
                         >
                           {dayNumber}
                         </AppText>
-                        <DayDots summary={summary} />
+                        <DayDots summary={summary} hasOwnTasks={hasOwnTasks} />
                       </Pressable>
                     );
                   })}

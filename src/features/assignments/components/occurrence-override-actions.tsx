@@ -2,8 +2,10 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Avatar } from '@/components/ui/avatar';
+import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
+import { LoadingState } from '@/components/ui/loading-state';
 import { ModalSheet } from '@/components/ui/modal-sheet';
 import { OptionRow } from '@/components/ui/option-row';
 import { showConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -14,6 +16,7 @@ import {
 } from '@/features/assignments/hooks/use-assignment-mutations';
 import { getAssignmentErrorMessage } from '@/features/assignments/utils/assignment-error.utils';
 import { es, formatMessage } from '@/i18n/es';
+import { getErrorDisplayMessage } from '@/lib/errors';
 import { getProfileDisplayName } from '@/utils/profile.utils';
 import { colors, spacing } from '@/constants/theme';
 import type { DateOnly } from '@/types/date.types';
@@ -36,7 +39,8 @@ export function OccurrenceOverrideActions({
   assigneeName,
   onFeedback,
 }: OccurrenceOverrideActionsProps) {
-  const { data: members = [] } = useMembers();
+  const membersQuery = useMembers();
+  const members = membersQuery.data ?? [];
   const reassignMutation = useReassignOccurrence();
   const deleteMutation = useDeleteOccurrence();
 
@@ -154,33 +158,56 @@ export function OccurrenceOverrideActions({
         </AppText>
         <FormError message={modalError} />
         <AppText variant="label">{es.assignments.override.newAssigneeLabel}</AppText>
-        <View style={styles.membersList}>
-          {reassignableMembers.map((member) => {
-            const displayName =
-              getProfileDisplayName(member) || es.settings.nameFallback;
-            return (
-              <OptionRow
-                key={member.user_id}
-                label={displayName}
-                selected={selectedMemberId === member.user_id}
-                onPress={() => {
-                  setSelectedMemberId(member.user_id);
-                  if (modalError) {
-                    setModalError(null);
+        {membersQuery.isLoading && !membersQuery.data ? (
+          <LoadingState message={es.common.loading} fullScreen={false} />
+        ) : membersQuery.isError && !membersQuery.data ? (
+          <View style={styles.feedbackError}>
+            <Banner
+              tone="error"
+              message={getErrorDisplayMessage(membersQuery.error)}
+            />
+            <Button
+              title={es.common.retry}
+              variant="secondary"
+              size="small"
+              onPress={() => {
+                void membersQuery.refetch();
+              }}
+            />
+          </View>
+        ) : reassignableMembers.length === 0 ? (
+          <AppText variant="body" color={colors.textSecondary}>
+            {es.assignments.override.noMembers}
+          </AppText>
+        ) : (
+          <View style={styles.membersList}>
+            {reassignableMembers.map((member) => {
+              const displayName =
+                getProfileDisplayName(member) || es.settings.nameFallback;
+              return (
+                <OptionRow
+                  key={member.user_id}
+                  label={displayName}
+                  selected={selectedMemberId === member.user_id}
+                  onPress={() => {
+                    setSelectedMemberId(member.user_id);
+                    if (modalError) {
+                      setModalError(null);
+                    }
+                  }}
+                  disabled={isSubmitting}
+                  left={
+                    <Avatar
+                      uri={member.avatar_url}
+                      name={displayName}
+                      size={spacing.xxxl}
+                    />
                   }
-                }}
-                disabled={isSubmitting}
-                left={
-                  <Avatar
-                    uri={member.avatar_url}
-                    name={displayName}
-                    size={spacing.xxxl}
-                  />
-                }
-              />
-            );
-          })}
-        </View>
+                />
+              );
+            })}
+          </View>
+        )}
         <View style={styles.modalActions}>
           <Button
             title={es.common.cancel}
@@ -214,6 +241,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   membersList: {
+    gap: spacing.sm,
+  },
+  feedbackError: {
     gap: spacing.sm,
   },
   modalActions: {

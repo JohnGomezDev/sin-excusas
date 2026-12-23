@@ -204,6 +204,21 @@ export function AssignmentsScreen() {
 
         {tasksQuery.isLoading && !tasksQuery.data ? (
           <LoadingState message={es.common.loading} fullScreen={false} />
+        ) : tasksQuery.isError && !tasksQuery.data ? (
+          <View style={styles.tasksError}>
+            <Banner
+              tone="error"
+              message={getErrorDisplayMessage(tasksQuery.error)}
+            />
+            <Button
+              title={es.common.retry}
+              variant="secondary"
+              size="small"
+              onPress={() => {
+                void tasksQuery.refetch();
+              }}
+            />
+          </View>
         ) : !hasTasks ? (
           <Card>
             <EmptyState
@@ -283,6 +298,9 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   section: {
+    gap: spacing.sm,
+  },
+  tasksError: {
     gap: spacing.sm,
   },
   list: {

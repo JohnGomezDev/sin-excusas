@@ -13,6 +13,9 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { router } from 'expo-router';
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
+import { ModalSheet } from '@/components/ui/modal-sheet';
 import { colors } from '@/constants/theme';
 import { es } from '@/i18n/es';
 import { useAuth } from '@/features/auth/hooks/use-auth';
@@ -93,6 +96,9 @@ export function NotificationProvider({ children }: PropsWithChildren) {
     useState<PushRegistrationState>('idle');
   const [permissionLoaded, setPermissionLoaded] = useState(false);
   const [autoRequestLoaded, setAutoRequestLoaded] = useState(false);
+  const [permissionExplainerUserId, setPermissionExplainerUserId] = useState<
+    string | null
+  >(null);
 
   const tokenRef = useRef<string | null>(null);
   const registeredUserIdRef = useRef<string | null>(null);
@@ -141,6 +147,15 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       isRequestingPermissionRef.current = false;
     }
   }, []);
+
+  const closePermissionExplainer = useCallback(() => {
+    setPermissionExplainerUserId(null);
+  }, []);
+
+  const enableNotificationsFromExplainer = useCallback(() => {
+    setPermissionExplainerUserId(null);
+    void requestPermission();
+  }, [requestPermission]);
 
   const registerCurrentToken = useCallback(
     async (force = false) => {
@@ -294,15 +309,22 @@ export function NotificationProvider({ children }: PropsWithChildren) {
     }
     autoRequestedRef.current = true;
     void AsyncStorage.setItem(AUTO_REQUEST_KEY, '1').catch(() => {});
-    void requestPermission();
+    setPermissionExplainerUserId(userId);
   }, [
     autoRequestLoaded,
     canAskAgain,
     canUseHousehold,
     permissionLoaded,
     permissionState,
-    requestPermission,
+    userId,
   ]);
+
+  const isPermissionExplainerVisible =
+    permissionExplainerUserId !== null &&
+    permissionExplainerUserId === userId &&
+    canUseHousehold &&
+    permissionState === 'undetermined' &&
+    canAskAgain;
 
   useEffect(() => {
     return registerSignOutHook(async () => {
@@ -323,6 +345,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       }
       tokenRef.current = null;
       registeredUserIdRef.current = null;
+      setPermissionExplainerUserId(null);
       try {
         await AsyncStorage.removeItem(STORED_TOKEN_KEY);
       } catch {
@@ -391,6 +414,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       .then((response) => {
         if (!cancelled && response) {
           handleResponse(response);
+          void Notifications.clearLastNotificationResponseAsync().catch(() => {});
         }
       })
       .catch(() => {});
@@ -426,6 +450,31 @@ export function NotificationProvider({ children }: PropsWithChildren) {
   );
 
   return (
-    <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>
+    <NotificationContext.Provider value={value}>
+      {children}
+      <ModalSheet
+        visible={isPermissionExplainerVisible}
+        title={es.notifications.explanationTitle}
+        onClose={closePermissionExplainer}
+        footer={
+          <>
+            <Button
+              title={es.notifications.notNow}
+              variant="secondary"
+              onPress={closePermissionExplainer}
+            />
+            <Button
+              title={es.notifications.enable}
+              icon="notifications-outline"
+              onPress={enableNotificationsFromExplainer}
+            />
+          </>
+        }
+      >
+        <AppText variant="body" color={colors.textSecondary}>
+          {es.notifications.explanation}
+        </AppText>
+      </ModalSheet>
+    </NotificationContext.Provider>
   );
 }

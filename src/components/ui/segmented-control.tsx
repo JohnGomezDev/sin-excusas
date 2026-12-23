@@ -7,12 +7,14 @@ type SegmentedControlProps<T extends string> = {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  disabled?: boolean;
 };
 
 export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  disabled = false,
 }: SegmentedControlProps<T>) {
   return (
     <View style={styles.container} accessibilityRole="tablist">
@@ -22,13 +24,15 @@ export function SegmentedControl<T extends string>({
           <Pressable
             key={option.value}
             onPress={() => onChange(option.value)}
+            disabled={disabled}
             accessibilityRole="button"
             accessibilityLabel={option.accessibilityLabel ?? option.label}
-            accessibilityState={{ selected: isSelected }}
+            accessibilityState={{ selected: isSelected, disabled }}
             style={({ pressed }) => [
               styles.segment,
               isSelected ? styles.selected : null,
-              pressed ? styles.pressed : null,
+              pressed && !disabled ? styles.pressed : null,
+              disabled ? styles.disabled : null,
             ]}
           >
             <AppText
@@ -71,5 +75,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  disabled: {
+    opacity: 0.55,
   },
 });

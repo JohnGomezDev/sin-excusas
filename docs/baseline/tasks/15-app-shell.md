@@ -11,7 +11,7 @@ Build the authenticated app shell: role-aware bottom tabs, placeholder destinati
 
 ## Scope
 
-- [ ] Route structure under `src/app/(app)/`:
+- [x] Route structure under `src/app/(app)/`:
   - `_layout.tsx` with a Tabs navigator (native feel, light theme, clear active state, Spanish labels, icons from one family):
     - **Hoy** → `(tabs)/today` (placeholder until task 16)
     - **Calendario** → `(tabs)/calendar` (placeholder until task 17)
@@ -20,15 +20,15 @@ Build the authenticated app shell: role-aware bottom tabs, placeholder destinati
     - **Ajustes** → `(tabs)/settings` (basic profile + sign out now; extended in task 21)
   - Stack for non-tab screens (day detail, forms, detail pages) added as features arrive; configure headers consistently via theme tokens.
   - Guard admin routes server-side is already enforced by RPCs; on the client, redirect non-admins away from admin screens (`href: null`/conditional tab or redirect).
-- [ ] Placeholders for pending tabs using the `EmptyState` primitive ("Próximamente") so navigation works end to end before features land.
-- [ ] **Realtime invalidation** (`src/providers/realtime-provider.tsx` or a hook `use-household-realtime.ts`):
+- [x] Placeholders for pending tabs using the `EmptyState` primitive ("Próximamente") so navigation works end to end before features land.
+- [x] **Realtime invalidation** (`src/providers/realtime-provider.tsx` or a hook `use-household-realtime.ts`):
   - Migration adding the household-scoped tables (`household_members`, `households`, `tasks`, `assignments`, `occurrences`, `swap_requests`) to the `supabase_realtime` publication (full row data not required; only need change events). Verify RLS applies to Realtime so users only receive events for rows they can see.
   - Subscribe to `postgres_changes` (filtered by `household_id` where the table has it) and invalidate the relevant TanStack Query keys on any event (debounced/batched to avoid storms).
   - Handle channel reconnection/cleanup on unmount/sign-out; while disconnected, existing refetch-on-focus/app-active behavior remains the fallback.
   - Special case: changes in `household_members` affecting the current user (removed/expelled, role) must refresh the household context so guards redirect correctly.
-- [ ] **Basic settings/profile screen** (`Ajustes`): Google avatar, full name, email, role label ("Administrador" / "Integrante"), household name, and a "Cerrar sesión" action with confirmation (Alert acceptable). Sign-out clears the TanStack Query cache, cancels subscriptions, and returns to login. Leave room for the sections added in task 21 (members, invite code, reminder hour).
-- [ ] Global error boundary / fallback UI in Spanish; offline/network error banner or inline state when queries fail, with retry.
-- [ ] Status bar configured for the light theme; consistent screen padding and safe areas across tabs.
+- [x] **Basic settings/profile screen** (`Ajustes`): Google avatar, full name, email, role label ("Administrador" / "Integrante"), household name, and a "Cerrar sesión" action with confirmation (Alert acceptable). Sign-out clears the TanStack Query cache, cancels subscriptions, and returns to login. Leave room for the sections added in task 21 (members, invite code, reminder hour).
+- [x] Global error boundary / fallback UI in Spanish; offline/network error banner or inline state when queries fail, with retry.
+- [x] Status bar configured for the light theme; consistent screen padding and safe areas across tabs.
 
 ## Acceptance criteria
 

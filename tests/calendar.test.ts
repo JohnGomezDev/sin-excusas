@@ -128,5 +128,33 @@ describe('calendar helpers', () => {
     expect(getDayCellAccessibilityLabel('2026-12-21', undefined)).toBe(
       'lunes, 21 de diciembre de 2026, sin tareas',
     );
+    expect(
+      getDayCellAccessibilityLabel(
+        '2026-12-21',
+        summarizeDayOccurrences(
+          '2026-12-21',
+          [occurrence({ id: '1', status: 'pending' })],
+          businessDate,
+        ),
+        false,
+        true,
+      ),
+    ).toBe(
+      'lunes, 21 de diciembre de 2026, 1 tarea, 0 completadas, incluye tareas tuyas',
+    );
+  });
+
+  it('announces overdue and swapped counts in day cell labels', () => {
+    const summary = summarizeDayOccurrences(
+      '2026-12-21',
+      [
+        occurrence({ id: '1', status: 'pending', is_from_swap: true }),
+        occurrence({ id: '2', status: 'pending', occurrence_date: '2026-12-20' }),
+      ],
+      businessDate,
+    );
+    expect(getDayCellAccessibilityLabel('2026-12-21', summary)).toBe(
+      'lunes, 21 de diciembre de 2026, 2 tareas, 0 completadas, 1 vencida, 1 intercambiada',
+    );
   });
 });

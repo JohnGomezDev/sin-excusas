@@ -13,18 +13,18 @@ Provide the server-side push pipeline: store device push tokens, send one daily 
 
 ### Schema
 
-- [ ] `push_tokens`: `id`, `user_id`, `expo_token` (unique), `platform` (`android`), `device_name` (nullable), `is_active` (bool default true), `created_at`, `updated_at`. One user may have several devices; a device token belongs to only one user at a time.
-- [ ] `notification_log`: `id`, `household_id` (nullable), `user_id`, `type` (`daily_reminder`), `business_date` (`date`), `sent_at`, with **unique** `(user_id, type, business_date)` — guarantees at most one daily reminder per user per day even across retries, cron overlaps, or reminder-hour changes.
-- [ ] RPCs for token management (simple, owner-scoped; direct table writes for own tokens are also acceptable if policies are airtight — prefer RPCs for the token hand-off between users):
+- [x] `push_tokens`: `id`, `user_id`, `expo_token` (unique), `platform` (`android`), `device_name` (nullable), `is_active` (bool default true), `created_at`, `updated_at`. One user may have several devices; a device token belongs to only one user at a time.
+- [x] `notification_log`: `id`, `household_id` (nullable), `user_id`, `type` (`daily_reminder`), `business_date` (`date`), `sent_at`, with **unique** `(user_id, type, business_date)` — guarantees at most one daily reminder per user per day even across retries, cron overlaps, or reminder-hour changes.
+- [x] RPCs for token management (simple, owner-scoped; direct table writes for own tokens are also acceptable if policies are airtight — prefer RPCs for the token hand-off between users):
   - `register_push_token(p_expo_token text, p_device_name text default null)` → upserts by `expo_token`, assigns it to the caller (replaces any previous owner), marks active.
   - `unregister_push_token(p_expo_token text)` → removes/deactivates the caller's token (used on sign-out).
-- [ ] RLS: users can only see/modify their own tokens; `notification_log` is not readable by clients (service role only). Grants explicit, nothing to `anon`.
+- [x] RLS: users can only see/modify their own tokens; `notification_log` is not readable by clients (service role only). Grants explicit, nothing to `anon`.
 
 ### Edge Function `supabase/functions/send-push/`
 
-- [ ] Deno + TypeScript, using `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` injected by the platform. Never expose the service key to the app.
-- [ ] Authentication: the function is not public. Validate the caller (e.g., a shared secret header stored with `supabase secrets set` for cron/pg_net calls, or verify the service-role JWT used by pg_net). Document the mechanism.
-- [ ] **Mode `reminder`** (called hourly by cron):
+- [x] Deno + TypeScript, using `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` injected by the platform. Never expose the service key to the app.
+- [x] Authentication: the function is not public. Validate the caller (e.g., a shared secret header stored with `supabase secrets set` for cron/pg_net calls, or verify the service-role JWT used by pg_net). Document the mechanism.
+- [x] **Mode `reminder`** (called hourly by cron):
   1. Determine the current local hour for each household (using `households.timezone`, `America/Bogota`); select households where `reminder_hour` equals that local hour.
   2. For each member of those households, compute today's business date in the household timezone and their **pending** occurrences for that date (only their own pending tasks count; completed ones are excluded).
   3. Skip the member entirely if there are no pending occurrences.
@@ -33,21 +33,21 @@ Provide the server-side push pipeline: store device push tokens, send one daily 
   6. Send via Expo Push API (`https://exp.host/--/api/v2/push/send`, batches ≤ 100) to all active tokens of that user, with Android channel `reminders` (the app creates channels with matching ids).
   7. Process Expo receipts/tickets: deactivate tokens reported as `DeviceNotRegistered` / invalid.
   8. If sending fails for a transient reason, log the error; decide and document whether the log row is kept or rolled back per token/user (must not cause duplicates).
-- [ ] **Mode `swap`** (called synchronously/asynchronously via `pg_net` from the swap/household RPCs): given the event and request id, load the request and determine the recipient(s):
+- [x] **Mode `swap`** (called synchronously/asynchronously via `pg_net` from the swap/household RPCs): given the event and request id, load the request and determine the recipient(s):
   - `swap_requested` → target user.
   - `swap_accepted` / `swap_rejected` → requester.
   - `swap_canceled` → target.
   - `swap_expired` due to admin/expulsion action → affected party.
   - Title/body in Spanish with the task name and dates, e.g. `Nueva solicitud de intercambio`, `Ana quiere intercambiar la Cena del miércoles 24 por la del viernes 26`; data payload `{ "type": "swap", "swapRequestId": "..." }`; channel `swaps`.
-- [ ] Internal SQL helper (e.g., `notify_swap_event(p_request_id uuid, p_event text)`) that posts to the Edge Function using `pg_net`. It must only be callable from other `security definer` RPCs (revoked from `authenticated`/`anon`) and must never make a business transaction fail if the HTTP call fails (async fire-and-forget).
-- [ ] Wire the helper into: `propose_swap`, `respond_to_swap` (accept/reject/invalid), `cancel_swap`, `expel_member` (expired requests), and admin actions that expire requests where a notification is required by spec §6.6.2.
+- [x] Internal SQL helper (e.g., `notify_swap_event(p_request_id uuid, p_event text)`) that posts to the Edge Function using `pg_net`. It must only be callable from other `security definer` RPCs (revoked from `authenticated`/`anon`) and must never make a business transaction fail if the HTTP call fails (async fire-and-forget).
+- [x] Wire the helper into: `propose_swap`, `respond_to_swap` (accept/reject/invalid), `cancel_swap`, `expel_member` (expired requests), and admin actions that expire requests where a notification is required by spec §6.6.2.
 
 ### Scheduling (`pg_cron` + `pg_net`)
 
-- [ ] Enable extensions `pg_cron` and `pg_net` (if not already enabled by the platform; both available on the free plan).
-- [ ] Cron job every hour on the hour (`0 * * * *`, UTC) invoking `send-push` in `reminder` mode with the shared secret, e.g. `net.http_post(url := '<project>.supabase.co/functions/v1/send-push', headers := jsonb_build_object('Content-Type','application/json','x-push-secret','<secret>'), body := '{"mode":"reminder"}'::jsonb)`.
-- [ ] Cron job daily to extend the occurrence generation window (call `generate_occurrences_for_window` for all households) and run `expire_stale_swap_requests()`. Can be combined into one hourly job guarded by local hour/date.
-- [ ] Deployment notes in the repo: `supabase functions deploy send-push`, `supabase secrets set ...`, how to invoke manually for testing.
+- [x] Enable extensions `pg_cron` and `pg_net` (if not already enabled by the platform; both available on the free plan).
+- [x] Cron job every hour on the hour (`0 * * * *`, UTC) invoking `send-push` in `reminder` mode with the shared secret, e.g. `net.http_post(url := '<project>.supabase.co/functions/v1/send-push', headers := jsonb_build_object('Content-Type','application/json','x-push-secret','<secret>'), body := '{"mode":"reminder"}'::jsonb)`.
+- [x] Cron job daily to extend the occurrence generation window (call `generate_occurrences_for_window` for all households) and run `expire_stale_swap_requests()`. Can be combined into one hourly job guarded by local hour/date.
+- [x] Deployment notes in the repo: `supabase functions deploy send-push`, `supabase secrets set ...`, how to invoke manually for testing.
 
 ## Acceptance criteria
 

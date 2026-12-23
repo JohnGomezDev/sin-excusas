@@ -67,6 +67,16 @@ npx eas-cli@latest build -p android --profile production
 - `google-services.json` must be present locally and configured as the `GOOGLE_SERVICES_JSON` EAS environment/file variable for cloud builds; it is never committed.
 - Production release: link/apply migrations to the production Supabase project, configure production `EXPO_PUBLIC_*` env vars in EAS, build the `production` APK and distribute the APK link manually to the household. After installing, accept notification permission on each device and verify push delivery with [`docs/PUSH_TESTING.md`](./docs/PUSH_TESTING.md).
 
+### Release, rollback and operations checklist
+
+- **Version bump:** update `expo.version` (patch) and increment `expo.android.versionCode` in `app.json` before every new production APK; keep the published APK link and checksum with the version notes.
+- **Apply schema changes:** link the CLI to the production project (`npx supabase link --project-ref <prod-ref>`), run `npm run db:push`, then verify migrations with `npx supabase migration list --linked`. Migrations are forward-only: fix mistakes with a new compensating migration, never by editing the production schema in the dashboard.
+- **Deploy the push function:** `npx supabase functions deploy send-push --no-verify-jwt`; confirm secrets with `npx supabase secrets set PUSH_CRON_SECRET=<new-secret>` and update Vault entries `send_push_url` / `send_push_secret` to the production project URL and the same secret. Verify the two `pg_cron` jobs exist and a manual invocation returns `200`/`401` as expected.
+- **Update EAS env vars:** set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` for the `production` environment to the **production** project values before building; confirm the build does not point to development. Production credentials arrive from EAS credentials (FCM V1) and the environment/file variable `GOOGLE_SERVICES_JSON`.
+- **Rollback basics:** publish a new APK with an incremented `versionCode` (Android does not reliably downgrade in place), redeploy the previous `send-push` code if needed, and revert data/schema changes with a forward migration or SQL repair. Restore public environment variables in EAS and rebuild if a bad config is detected.
+- **Manual backups (Free tier has no automated backups):** periodically export a SQL dump from the Supabase dashboard (**Database → Backups/Export**) or run `pg_dump` with a locally stored connection string (never commit it or paste it in chat). Keep the dump outside the repo and verify it can be restored into a throwaway project before relying on it.
+- **Free tier pause:** Supabase pauses free projects after 7 days without activity. Daily household use normally prevents this; if paused, restore it from the Supabase dashboard and confirm cron jobs and push notifications resume.
+
 ## Backend workflow
 
 ```bash

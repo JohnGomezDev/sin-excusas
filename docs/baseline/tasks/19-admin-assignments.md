@@ -11,26 +11,26 @@ Let the admin assign tasks to any member (including themselves) as weekly recurr
 
 ## Scope
 
-- [ ] `src/features/assignments/`:
+- [x] `src/features/assignments/`:
   - `api.ts`: `fetchAssignments()` (rules with task name, assignee name/avatar, weekday or date), `createRecurringAssignment(taskId, assigneeId, weekday, startDate)`, `createOneOffAssignment(taskId, assigneeId, date)`, `updateAssignment(...)`, `deleteAssignment(id)`, `reassignOccurrence(occurrenceId, newAssigneeId)`, `deleteOccurrence(occurrenceId)`.
   - Hooks: `useAssignments()`, mutations with invalidation of assignments, tasks usage, occurrences/calendar, day detail, swaps and history keys. Handle structured conflict errors: parse the conflicting dates returned by the RPC and render them as a Spanish list (e.g., "Ya tiene Aseo asignado estos días: 21 dic, 28 dic, 4 ene").
   - Pure helpers: weekday options (ISO 1–7 → "Lunes…Domingo"), validation of required fields, formatting of conflict dates with `es-CO`.
-- [ ] **Assignments list screen** `(app)/admin/assignments/index.tsx`:
+- [x] **Assignments list screen** `(app)/admin/assignments/index.tsx`:
   - Two clearly separated sections or a filter: "Recurrentes" (task, assignee, "Todos los lunes", start date) and "Fechas específicas" (task, assignee, date). Each item shows actions: edit and delete.
   - "Nueva asignación" button; loading/empty/error states; empty copy inviting the admin to assign the first task; link/hint when there are no tasks yet (go to task catalog).
-- [ ] **Assignment form** `(app)/admin/assignments/new.tsx` and edit route `(app)/admin/assignments/[id].tsx`:
+- [x] **Assignment form** `(app)/admin/assignments/new.tsx` and edit route `(app)/admin/assignments/[id].tsx`:
   - Selector de tarea (from `useTasks`; all active tasks), selector de integrante (all household members **including the admin themselves**, with avatar/name), tipo: "Se repite cada semana" vs "Fecha específica" (segmented control).
   - Recurring: weekday selector (Lunes–Domingo) + start date (defaults today; picker not before today for new rules) with preview text like "Aseo todos los lunes desde el 21 de diciembre".
   - One-off: date picker (today or future only, Spanish calendar/locale).
   - Use a date picker component compatible with the installed Expo SDK (`npx expo install @react-native-community/datetimepicker` or a custom picker built from the design system calendar grid) with accessible controls; dates handled as `YYYY-MM-DD` strings in `America/Bogota`.
   - Submit with pending state, prevent double submit, show server validation/conflict errors inline in Spanish; on success navigate back with list/calendar refreshed.
-- [ ] **Edit and delete rules:** edit prefills current values; helper text explains the effect ("Los cambios aplican desde hoy a las ocurrencias pendientes; las completadas y las intercambiadas no se modifican"). Delete confirmation explains that pending future occurrences from the rule will be removed while completed and swapped ones are kept. Handle conflict errors on edit (e.g., another occurrence already occupies that task/person/date).
-- [ ] **Occurrence overrides from the day detail** (wires the admin slot left in task 17):
+- [x] **Edit and delete rules:** edit prefills current values; helper text explains the effect ("Los cambios aplican desde hoy a las ocurrencias pendientes; las completadas y las intercambiadas no se modifican"). Delete confirmation explains that pending future occurrences from the rule will be removed while completed and swapped ones are kept. Handle conflict errors on edit (e.g., another occurrence already occupies that task/person/date).
+- [x] **Occurrence overrides from the day detail** (wires the admin slot left in task 17):
   - On a pending occurrence with date ≥ today, the admin sees "Reasignar" and "Eliminar".
   - Reassign opens a member picker (all members) and calls `reassignOccurrence`; server errors such as duplicate task/person/day are shown in Spanish; explains that the occurrence becomes independent of its rule.
   - Delete asks for confirmation and calls `deleteOccurrence`.
   - Both actions update the calendar/day view immediately after success.
-- [ ] All copy in `src/i18n/es.ts`; admin-only route guards; accessible form controls; keyboard and small-screen handling.
+- [x] All copy in `src/i18n/es.ts`; admin-only route guards; accessible form controls; keyboard and small-screen handling.
 
 ## Acceptance criteria
 

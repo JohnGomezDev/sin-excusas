@@ -10,7 +10,7 @@ import {
   startOfMonth,
 } from '@/lib/dates';
 import { deriveOccurrenceState } from '@/lib/occurrence-state';
-import { es, formatMessage } from '@/i18n/es';
+import { es, formatMessage, formatPlural } from '@/i18n/es';
 import type { DateOnly } from '@/types/date.types';
 import type {
   CalendarDayOccurrences,
@@ -175,6 +175,7 @@ export function getDayCellAccessibilityLabel(
   date: DateOnly,
   summary: CalendarDaySummary | undefined,
   isSelected = false,
+  hasOwnTasks = false,
 ): string {
   const formattedDate = formatLongDateWithYear(date);
   let base: string;
@@ -191,6 +192,23 @@ export function getDayCellAccessibilityLabel(
       count: summary.total,
       completed: summary.completed,
     });
+  }
+  if (summary && summary.overdue > 0) {
+    base += formatPlural(
+      summary.overdue,
+      es.calendar.dayCellOverdueSingularA11y,
+      es.calendar.dayCellOverduePluralA11y,
+    );
+  }
+  if (summary && summary.swapped > 0) {
+    base += formatPlural(
+      summary.swapped,
+      es.calendar.dayCellSwappedSingularA11y,
+      es.calendar.dayCellSwappedPluralA11y,
+    );
+  }
+  if (hasOwnTasks) {
+    base += es.calendar.dayCellOwnTasksA11y;
   }
   if (isSelected) {
     return formatMessage(es.calendar.dayCellSelectedA11y, { date: base });

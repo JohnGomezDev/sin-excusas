@@ -281,6 +281,7 @@ export function DayDetailScreen({ dateParam }: DayDetailScreenProps) {
           <CalendarDayAgenda
             occurrences={occurrences}
             businessDate={businessDate}
+            currentUserId={userId}
             renderActions={renderActions}
           />
         )}

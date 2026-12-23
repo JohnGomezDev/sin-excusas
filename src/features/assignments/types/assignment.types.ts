@@ -33,7 +33,8 @@ export type AssignmentFormValidationIssue =
   | 'member_required'
   | 'weekday_required'
   | 'date_required'
-  | 'date_past';
+  | 'date_past'
+  | 'date_out_of_window';
 
 export type AssignmentFormValidationErrors = Partial<
   Record<'taskId' | 'assigneeId' | 'weekday' | 'startDate' | 'occurrenceDate', AssignmentFormValidationIssue>

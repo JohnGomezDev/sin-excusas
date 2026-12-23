@@ -40,6 +40,7 @@ import { es, formatMessage } from '@/i18n/es';
 import {
   formatDayMonth,
   formatDayMonthWithYear,
+  getGenerationWindow,
 } from '@/lib/dates';
 import { getErrorDisplayMessage } from '@/lib/errors';
 import { getProfileDisplayName } from '@/utils/profile.utils';
@@ -91,6 +92,9 @@ function mapValidationIssue(
     return field === 'startDate'
       ? es.assignments.form.startDatePast
       : es.assignments.form.datePast;
+  }
+  if (issue === 'date_out_of_window') {
+    return es.assignments.form.dateOutOfWindow;
   }
   return es.assignments.form.dateRequired;
 }
@@ -308,6 +312,7 @@ function AssignmentForm({ assignment, tasks, members, businessDate }: Assignment
                 setServerError(null);
               }
             }}
+            disabled={Boolean(assignment)}
           />
         </View>
 
@@ -360,6 +365,7 @@ function AssignmentForm({ assignment, tasks, members, businessDate }: Assignment
                 clearError('startDate');
               }}
               minDate={assignment ? undefined : businessDate}
+              maxDate={getGenerationWindow(businessDate).end}
               error={errors.startDate}
               disabled={isSubmitting}
             />
@@ -373,6 +379,7 @@ function AssignmentForm({ assignment, tasks, members, businessDate }: Assignment
               clearError('occurrenceDate');
             }}
             minDate={businessDate}
+            maxDate={getGenerationWindow(businessDate).end}
             error={errors.occurrenceDate}
             disabled={isSubmitting}
           />

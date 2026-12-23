@@ -68,6 +68,28 @@ describe('assignment form helpers', () => {
     ).toEqual({ occurrenceDate: 'date_past' });
   });
 
+  it('rejects dates outside the generation window', () => {
+    // Business date 2026-12-21 -> window covers Dec 2026, Jan 2027, Feb 2027.
+    expect(
+      validateAssignmentForm(
+        { ...baseValues, kind: 'one_off', weekday: null, occurrenceDate: '2027-03-01' },
+        { businessDate: '2026-12-21' },
+      ),
+    ).toEqual({ occurrenceDate: 'date_out_of_window' });
+    expect(
+      validateAssignmentForm(
+        { ...baseValues, startDate: '2027-03-01' },
+        { businessDate: '2026-12-21' },
+      ),
+    ).toEqual({ startDate: 'date_out_of_window' });
+    expect(
+      validateAssignmentForm(
+        { ...baseValues, kind: 'one_off', weekday: null, occurrenceDate: '2027-02-28' },
+        { businessDate: '2026-12-21' },
+      ),
+    ).toEqual({});
+  });
+
   it('formats conflicting dates in Colombian Spanish', () => {
     expect(formatConflictDateList(['2026-12-21', '2026-12-28', '2027-01-04'], '2026-12-21')).toBe(
       '21 dic, 28 dic, 4 ene 2027',

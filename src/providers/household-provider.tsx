@@ -42,9 +42,9 @@ export function HouseholdProvider({ children }: PropsWithChildren) {
     status = 'loading';
   } else if (!user) {
     status = 'no-household';
-  } else if (isLoading) {
+  } else if (isLoading && !data) {
     status = 'loading';
-  } else if (isError) {
+  } else if (isError && !data) {
     status = 'error';
   } else if (!data) {
     status = 'no-household';

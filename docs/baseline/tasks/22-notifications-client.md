@@ -11,8 +11,8 @@ Wire the device side of push notifications: permissions, Android channels, Expo 
 
 ## Scope
 
-- [ ] Dependencies installed in task 01: `expo-notifications`, `expo-device`, `expo-constants`; verify the `expo-notifications` config plugin (icon, color) and `google-services.json` are in place in `app.json`; any native config change requires rebuilding the development build.
-- [ ] `src/features/notifications/`:
+- [x] Dependencies installed in task 01: `expo-notifications`, `expo-device`, `expo-constants`; verify the `expo-notifications` config plugin (icon, color) and `google-services.json` are in place in `app.json`; any native config change requires rebuilding the development build.
+- [x] `src/features/notifications/`:
   - **Channels (Android):** on app start, create the two channels expected by the Edge Function payloads: `reminders` ("Recordatorios", high/default importance, Spanish description) and `swaps` ("Intercambios", high importance). Channel ids must match those used in task 08.
   - **Foreground handler:** `Notifications.setNotificationHandler` configured with the current SDK API (`shouldShowBanner`, `shouldShowList`, `shouldPlaySound`, `shouldSetBadge`) so notifications are visible while the app is open.
   - **Permission flow:** request permission contextually after the user joins a household (not at first launch before login), with a brief Spanish explanation of why (daily task reminders and swap requests). On Android 13+ this triggers the system `POST_NOTIFICATIONS` prompt. If denied, the app remains fully functional; expose the current status in Ajustes ("Notificaciones activas" / "Notificaciones desactivadas") with a button that opens the system settings screen. Re-check permission status when the app returns to foreground.
@@ -22,9 +22,9 @@ Wire the device side of push notifications: permissions, Android channels, Expo 
     - `data.type === 'daily_reminder'` → **Hoy** tab.
     - `data.type === 'swap'` with `swapRequestId` → swap detail `(app)/swaps/[id]`; if the user is no longer a party/household, fall back safely to the swaps tab/home without crashing.
     - Ignore responses while signed out; avoid double navigation when the same response is read twice.
-- [ ] **Ajustes** notification card: status (permission granted/denied, token registered), button to open system settings when denied, short Spanish explanation of when notifications are sent.
-- [ ] Testing utilities/docs: how to send a test push to the registered Expo token (Expo push tool or a documented `curl` to `https://exp.host/--/api/v2/push/send` with the device token), and how to trigger the reminder function manually for a test hour.
-- [ ] No secrets in the app; only the Expo push token and public runtime config are used.
+- [x] **Ajustes** notification card: status (permission granted/denied, token registered), button to open system settings when denied, short Spanish explanation of when notifications are sent.
+- [x] Testing utilities/docs: how to send a test push to the registered Expo token (Expo push tool or a documented `curl` to `https://exp.host/--/api/v2/push/send` with the device token), and how to trigger the reminder function manually for a test hour.
+- [x] No secrets in the app; only the Expo push token and public runtime config are used.
 
 ## Acceptance criteria
 

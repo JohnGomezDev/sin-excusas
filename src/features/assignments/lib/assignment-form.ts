@@ -1,4 +1,9 @@
-import { formatShortDate, formatShortDateWithYear, getBusinessDate } from '@/lib/dates';
+import {
+  formatShortDate,
+  formatShortDateWithYear,
+  getBusinessDate,
+  getGenerationWindow,
+} from '@/lib/dates';
 import { es } from '@/i18n/es';
 import type { DateOnly } from '@/types/date.types';
 import type {
@@ -34,6 +39,7 @@ export function validateAssignmentForm(
   options: { allowPastStartDate?: boolean; businessDate?: DateOnly } = {},
 ): AssignmentFormValidationErrors {
   const businessDate = options.businessDate ?? getBusinessDate();
+  const generationWindowEnd = getGenerationWindow(businessDate).end;
   const errors: AssignmentFormValidationErrors = {};
 
   if (!values.taskId) {
@@ -51,11 +57,15 @@ export function validateAssignmentForm(
       errors.startDate = 'date_required';
     } else if (!options.allowPastStartDate && values.startDate < businessDate) {
       errors.startDate = 'date_past';
+    } else if (values.startDate > generationWindowEnd) {
+      errors.startDate = 'date_out_of_window';
     }
   } else if (!values.occurrenceDate) {
     errors.occurrenceDate = 'date_required';
   } else if (values.occurrenceDate < businessDate) {
     errors.occurrenceDate = 'date_past';
+  } else if (values.occurrenceDate > generationWindowEnd) {
+    errors.occurrenceDate = 'date_out_of_window';
   }
 
   return errors;

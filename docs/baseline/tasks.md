@@ -3,7 +3,7 @@
 This index breaks the development of **Sin Excusas v1** into ordered, self-contained tasks. Completing **every task** in this list results in a fully functional Android APK that satisfies [`../SPEC.md`](../SPEC.md). The product spec is the source of truth; each task references the spec sections it implements.
 
 - **Task files:** [`./tasks/`](./tasks/) — one Markdown file per task (`NN-kebab-case.md`).
-- **Overall progress:** `23 / 27` tasks done.
+- **Overall progress:** `25 / 27` tasks done.
 
 ## How to use this baseline
 
@@ -59,13 +59,13 @@ This index breaks the development of **Sin Excusas v1** into ordered, self-conta
 | 21 | [`21-members-and-settings.md`](./tasks/21-members-and-settings.md) | Members list, invite code share/regenerate, expel member, reminder hour | 15 | §6.1, §6.6.1 | done |
 | 22 | [`22-notifications-client.md`](./tasks/22-notifications-client.md) | Push permission, channels, token registration, tap navigation, foreground handling | 13, 15 | §6.6 | done |
 | 23 | [`23-history-and-compliance.md`](./tasks/23-history-and-compliance.md) | History/compliance screen per member and period | 10, 15 | §6.4.8 | done |
-| 24 | [`24-branding-and-ux-polish.md`](./tasks/24-branding-and-ux-polish.md) | App icon/splash/notification icon, accessibility and UI polish pass | 16–23 | §9 | in progress |
+| 24 | [`24-branding-and-ux-polish.md`](./tasks/24-branding-and-ux-polish.md) | App icon/splash/notification icon, accessibility and UI polish pass | 16–23 | §9 | done |
 
 ### Phase 4 — Quality, release and acceptance
 
 | # | Task file | Summary | Depends on | Spec | Status |
 |---|---|---|---|---|---|
-| 25 | [`25-qa-and-e2e.md`](./tasks/25-qa-and-e2e.md) | Full unit/DB test pass, manual E2E checklist on dev builds with 3+ accounts, bug fixes | 16–24 | §8.3, §2.3 | todo |
+| 25 | [`25-qa-and-e2e.md`](./tasks/25-qa-and-e2e.md) | Full unit/DB test pass, manual E2E checklist on dev builds with 3+ accounts, bug fixes | 16–24 | §8.3, §2.3 | done |
 | 26 | [`26-production-release.md`](./tasks/26-production-release.md) | Production Supabase project, prod env/credentials, production APK, install on household devices (**👤 user**) | 25 | §3.5, §8.1, §8.2 | todo |
 | 27 | [`27-household-pilot.md`](./tasks/27-household-pilot.md) | Onboard the real household, run the pilot, fix issues, final acceptance (**👤 user**) | 26 | §2.3, §8.3 | todo |
 
