@@ -40,6 +40,12 @@ See [`.env.example`](./.env.example). Only the public Supabase URL and publishab
 
 `google-services.json` stays locally at the repository root (git-ignored) and is supplied out-of-band to EAS builds as a file environment variable.
 
+### Production environment (v1)
+
+- **Supabase production project:** `sin-excusas-prod` (`eummcytuiuaehrgjfhxw`, East US, free plan), URL `https://eummcytuiuaehrgjfhxw.supabase.co`. The production publishable key lives only in the EAS `production` environment variables; local `.env` remains pointed at the dev project.
+- **Google OAuth:** kept in **Testing** (External) with only the basic identity scopes (`openid`, `userinfo.email`, `userinfo.profile`) and the household Google accounts added as test users. Production callback URL `https://eummcytuiuaehrgjfhxw.supabase.co/auth/v1/callback`; Supabase redirect URL `sinexcusas://auth-callback`.
+- **Backend:** the 10 migrations, `send-push` Edge Function, `PUSH_CRON_SECRET`/Vault secrets, `pg_cron` jobs, RLS and explicit grants are deployed/verified on the production project.
+
 ## Scripts
 
 | Command | Purpose |
