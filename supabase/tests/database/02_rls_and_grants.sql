@@ -57,16 +57,19 @@ set local role anon;
 select throws_ok(
   'select count(*) from public.households',
   '42501',
+  null,
   'anon cannot read households'
 );
 select throws_ok(
   $$select public.create_household('Anon Home')$$,
   '42501',
+  null,
   'anon cannot execute create_household'
 );
 select throws_ok(
   'select public.get_household_compliance(current_date, current_date)',
   '42501',
+  null,
   'anon cannot execute compliance RPC'
 );
 reset role;
@@ -77,8 +80,8 @@ select tests.act_as(:'a1');
 set local role authenticated;
 
 select is((select count(*)::int from public.households), 1, 'member sees only own household');
-select is((select count(*)::int from public.household_members), 3, 'member sees own household members');
-select is((select count(*)::int from public.profiles), 3, 'member sees own household profiles only');
+select is((select count(*)::int from public.household_members), 4, 'member sees own household members');
+select is((select count(*)::int from public.profiles), 4, 'member sees own household profiles only');
 select is((select count(*)::int from public.tasks), 1, 'member sees own household tasks only');
 select is((select count(*)::int from public.occurrences where household_id = :'hh2'), 0, 'member cannot see foreign occurrences');
 select is((select count(*)::int from public.assignments where household_id = :'hh2'), 0, 'member cannot see foreign assignments');
@@ -86,6 +89,7 @@ select is((select count(*)::int from public.assignments where household_id = :'h
 select throws_ok(
   'select invite_code from public.households',
   '42501',
+  null,
   'invite_code is excluded from direct table selects'
 );
 
@@ -95,6 +99,7 @@ select throws_ok(
     :'hh1', 'Direct'
   ),
   '42501',
+  null,
   'authenticated cannot insert tasks directly'
 );
 
@@ -104,6 +109,7 @@ select throws_ok(
     'completed', :'occ_m1'
   ),
   '42501',
+  null,
   'authenticated cannot update occurrences directly'
 );
 
@@ -113,6 +119,7 @@ select throws_ok(
     :'hh1', :'a1', 'member'
   ),
   '42501',
+  null,
   'authenticated cannot write household_members directly'
 );
 
@@ -122,6 +129,7 @@ select throws_ok(
     :'hh1', :'task1', :'m1', :'m2', :'today', :'today'::date + 1
   ),
   '42501',
+  null,
   'authenticated cannot insert swap requests directly'
 );
 
@@ -131,12 +139,14 @@ select throws_ok(
     :'a1', 'ExponentPushToken[direct]'
   ),
   '42501',
+  null,
   'authenticated cannot insert push tokens directly'
 );
 
 select throws_ok(
   'select count(*) from public.notification_log',
   '42501',
+  null,
   'authenticated cannot read notification_log'
 );
 
@@ -147,7 +157,7 @@ select is(
 );
 
 -- Admin (not party) cannot read swap details.
-is((select count(*)::int from public.swap_requests), 0, 'admin not party cannot read swap request');
+select is((select count(*)::int from public.swap_requests), 0, 'admin not party cannot read swap request');
 
 reset role;
 

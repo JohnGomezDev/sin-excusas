@@ -71,7 +71,7 @@ select is(
 
 select tests.act_as(:'u_admin');
 select public.regenerate_invite_code() as code2 \gset
-select isnt(:'code2', :'code1', 'regenerating invite code produces a new code');
+select isnt(:'code2'::text, :'code1'::text, 'regenerating invite code produces a new code');
 
 select tests.act_as(:'u_other');
 select is(

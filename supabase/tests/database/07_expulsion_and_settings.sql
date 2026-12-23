@@ -34,19 +34,19 @@ select is((select reminder_hour from public.households where id = :'hh'), 12::sm
 
 select tests.act_as(:'u_m1');
 select is(
-  (tests.error_details($$select public.set_reminder_hour(5)$$) ->> 'message'),
+  (tests.error_details($$select public.set_reminder_hour(5::smallint)$$) ->> 'message'),
   'NOT_ADMIN',
   'member cannot change reminder hour'
 );
 
 select tests.act_as(:'u_admin');
 select is(
-  (tests.error_details($$select public.set_reminder_hour(-1)$$) ->> 'message'),
+  (tests.error_details($$select public.set_reminder_hour((-1)::smallint)$$) ->> 'message'),
   'INVALID_REMINDER_HOUR',
   'negative reminder hour is rejected'
 );
 select is(
-  (tests.error_details($$select public.set_reminder_hour(24)$$) ->> 'message'),
+  (tests.error_details($$select public.set_reminder_hour(24::smallint)$$) ->> 'message'),
   'INVALID_REMINDER_HOUR',
   'reminder hour 24 is rejected'
 );
@@ -55,10 +55,10 @@ select is(
   'INVALID_REMINDER_HOUR',
   'null reminder hour is rejected'
 );
-select is(public.set_reminder_hour(0), 0::smallint, 'reminder hour 0 is accepted');
-select is(public.set_reminder_hour(23), 23::smallint, 'reminder hour 23 is accepted');
+select is(public.set_reminder_hour(0::smallint), 0::smallint, 'reminder hour 0 is accepted');
+select is(public.set_reminder_hour(23::smallint), 23::smallint, 'reminder hour 23 is accepted');
 select is((select reminder_hour from public.households where id = :'hh'), 23::smallint, 'reminder hour is persisted');
-select public.set_reminder_hour(12);
+select public.set_reminder_hour(12::smallint);
 
 -- Expel member 1: rule-derived tasks removed, history preserved --------------
 
@@ -154,7 +154,7 @@ select tests.act_as(:'u_m2');
 select public.propose_swap(:'occ_cena_m2', :'occ_cena_m3') as req_cena_swap \gset
 select tests.act_as(:'u_m3');
 select status as cena_swap_status from public.respond_to_swap(:'req_cena_swap', true) \gset
-select is(:'cena_swap_status', 'accepted', 'swap accepted before expulsion');
+select is(:'cena_swap_status'::text, 'accepted', 'swap accepted before expulsion');
 
 -- m2 now owns Cena D3 (originally m3's).
 select is((select assignee_id from public.occurrences where id = :'occ_cena_m3'), :'u_m2', 'm2 owns swap-derived Cena D3');
@@ -200,7 +200,7 @@ select tests.act_as(:'u_m3');
 select public.propose_swap(:'occ_regar_m3', :'occ_regar_m4') as req_regar_swap \gset
 select tests.act_as(:'u_m4');
 select status as regar_swap_status from public.respond_to_swap(:'req_regar_swap', true) \gset
-select is(:'regar_swap_status', 'accepted', 'Regar swap accepted');
+select is(:'regar_swap_status'::text, 'accepted', 'Regar swap accepted');
 
 -- m4 now owns D6 (originally m3's). Admin creates a duplicate Regar D6 for m3.
 select tests.act_as(:'u_admin');

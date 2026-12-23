@@ -11,22 +11,22 @@ Implement the server-side rules that let the current assignee mark an occurrence
 
 ## Scope
 
-- [ ] RPC `complete_occurrence(p_occurrence_id uuid)`:
+- [x] RPC `complete_occurrence(p_occurrence_id uuid)`:
   - Caller must be the **current assignee** of the occurrence (`NOT_ASSIGNEE` otherwise).
   - Occurrence must be `pending` (`ALREADY_COMPLETED` if already completed — idempotent-friendly error or no-op, decide and document).
   - `occurrence_date` must equal the current business date in the household timezone: `(now() at time zone household.timezone)::date` (`NOT_TODAY` otherwise; covers both "too early" and "too late/overdue").
   - Sets `status = 'completed'`, `completed_at = now()`, `completed_by = auth.uid()`, updates `updated_at`.
   - Locks the occurrence row (`for update`) so concurrent requests/swap acceptance cannot race.
   - Expire pending swap requests that involve this occurrence (cascade added in task 06).
-- [ ] RPC `uncomplete_occurrence(p_occurrence_id uuid)`:
+- [x] RPC `uncomplete_occurrence(p_occurrence_id uuid)`:
   - Allowed for the current assignee **or** an admin of the household (same-day only).
   - Occurrence must be `completed` and `occurrence_date` must equal the current business date; after the day ends the state is locked (`NOT_TODAY` / `ALREADY_LOCKED`).
   - Sets `status = 'pending'`, clears `completed_at` and `completed_by`.
   - Never allow a member (non-admin) to un-mark another member's occurrence.
-- [ ] Stable English error codes/messages for all failure cases, mapped to Spanish copy in the app (`src/i18n/es.ts`).
-- [ ] Do **not** grant direct `insert/update/delete` on `occurrences` to `authenticated`; all writes go through RPCs. Grant `execute` on the two RPCs to `authenticated`.
-- [ ] Overdue is a **derived** state: pending and `occurrence_date < business date`. Document a reusable read expression/view (e.g. `occurrence_state`  or client-side derivation using the business date) so the app never stores "overdue". No DB column for overdue.
-- [ ] SQL verification queries/snippets for task 09: complete on the exact day works; before/after the day fails; wrong user fails; admin cannot complete for someone else; admin can un-mark on the same day; un-mark after the day fails; un-mark by another member fails; un-completing clears fields.
+- [x] Stable English error codes/messages for all failure cases, mapped to Spanish copy in the app (`src/i18n/es.ts`).
+- [x] Do **not** grant direct `insert/update/delete` on `occurrences` to `authenticated`; all writes go through RPCs. Grant `execute` on the two RPCs to `authenticated`.
+- [x] Overdue is a **derived** state: pending and `occurrence_date < business date`. Document a reusable read expression/view (e.g. `occurrence_state`  or client-side derivation using the business date) so the app never stores "overdue". No DB column for overdue.
+- [x] SQL verification queries/snippets for task 09: complete on the exact day works; before/after the day fails; wrong user fails; admin cannot complete for someone else; admin can un-mark on the same day; un-mark after the day fails; un-mark by another member fails; un-completing clears fields.
 
 ## Acceptance criteria
 

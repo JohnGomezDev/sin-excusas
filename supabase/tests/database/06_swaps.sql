@@ -65,7 +65,7 @@ from public.list_swap_candidates(:'occ_cand_a1', :'u_b')
 \gset
 
 select is(:'cand_count'::int, 1, 'candidate list only returns the eligible target occurrence');
-select is(:'cand_dates', (:'today'::date + 6)::text, 'candidate list filters completed, pending, duplicate and self dates');
+select is(:'cand_dates'::text, (:'today'::date + 6)::text, 'candidate list filters completed, pending, duplicate and self dates');
 select is(
   (select count(*)::int from public.list_swap_candidates(:'occ_cand_a1', :'u_a')),
   0,
@@ -218,7 +218,7 @@ select is(
   'target cannot cancel request'
 );
 select status as lar1_status from public.respond_to_swap(:'req_lavar1', false) \gset
-select is(:'lar1_status', 'rejected', 'target can reject a pending request');
+select is(:'lar1_status'::text, 'rejected', 'target can reject a pending request');
 select is((select resolved_by from public.swap_requests where id = :'req_lavar1'), :'u_b', 'rejection records resolved_by');
 
 select is(
@@ -235,7 +235,7 @@ select is(
 );
 select public.propose_swap(:'occ_lavar_a', :'occ_lavar_b') as req_lavar2 \gset
 select status as lar2_status from public.cancel_swap(:'req_lavar2') \gset
-select is(:'lar2_status', 'canceled', 'requester can cancel pending request');
+select is(:'lar2_status'::text, 'canceled', 'requester can cancel pending request');
 select is((select resolved_by from public.swap_requests where id = :'req_lavar2'), :'u_a', 'cancel records resolved_by');
 
 select tests.act_as(:'u_b');
@@ -263,7 +263,7 @@ select public.propose_swap(:'occ_cena_a1', :'occ_cena_b2') as req_chain1 \gset
 
 select tests.act_as(:'u_b');
 select status as chain1_status from public.respond_to_swap(:'req_chain1', true) \gset
-select is(:'chain1_status', 'accepted', 'target accepts valid request');
+select is(:'chain1_status'::text, 'accepted', 'target accepts valid request');
 select is((select assignee_id from public.occurrences where id = :'occ_cena_a1'), :'u_b', 'requester occurrence moves to target');
 select is((select assignee_id from public.occurrences where id = :'occ_cena_b2'), :'u_a', 'target occurrence moves to requester');
 select is((select assignment_id from public.occurrences where id = :'occ_cena_a1'), null, 'requester occurrence detached from rule');
@@ -280,7 +280,7 @@ select public.propose_swap(:'occ_cena_a1', :'occ_cena_c3') as req_chain2 \gset
 
 select tests.act_as(:'u_c');
 select status as chain2_status from public.respond_to_swap(:'req_chain2', true) \gset
-select is(:'chain2_status', 'accepted', 'chained swap on already-swapped occurrence accepted');
+select is(:'chain2_status'::text, 'accepted', 'chained swap on already-swapped occurrence accepted');
 select is((select assignee_id from public.occurrences where id = :'occ_cena_a1'), :'u_c', 'chained swap moves occurrence to third member');
 select is((select assignee_id from public.occurrences where id = :'occ_cena_c3'), :'u_b', 'chained swap moves c occurrence to b');
 select is((select assignee_id from public.occurrences where id = :'occ_cena_b2'), :'u_a', 'unrelated swapped occurrence unchanged');
@@ -335,7 +335,7 @@ select public.propose_swap(:'occ_aseo_a_today', :'occ_aseo_b_tomorrow') as req_a
 
 select tests.act_as(:'u_b');
 select status as aseo_status from public.respond_to_swap(:'req_aseo', true) \gset
-select is(:'aseo_status', 'accepted', 'recurring occurrences can be swapped');
+select is(:'aseo_status'::text, 'accepted', 'recurring occurrences can be swapped');
 select is((select assignee_id from public.occurrences where id = :'occ_aseo_a_today'), :'u_b', 'swapped recurring occurrence assigned to target');
 select is((select assignment_id from public.occurrences where id = :'occ_aseo_a_today'), null, 'swapped recurring occurrence detached');
 select is((select assignee_id from public.occurrences where id = :'occ_aseo_b_tomorrow'), :'u_a', 'other recurring occurrence assigned to requester');
@@ -404,14 +404,14 @@ select tests.act_as(:'u_a');
 select public.propose_swap(:'occ_dup_a', :'occ_dup_b') as req_dup \gset
 
 select tests.act_as(:'u_admin');
-select public.create_one_off_assignment(:'task_dup', :'u_a', :'today'::date + 3');
+select public.create_one_off_assignment(:'task_dup', :'u_a', :'today'::date + 3);
 
 select tests.act_as(:'u_b');
 select status as dup_status, expired_reason as dup_reason
 from public.respond_to_swap(:'req_dup', true)
 \gset
-select is(:'dup_status', 'expired', 'acceptance fails revalidation and expires request');
-select is(:'dup_reason', 'DUPLICATE_TASK', 'expiration records duplicate reason');
+select is(:'dup_status'::text, 'expired', 'acceptance fails revalidation and expires request');
+select is(:'dup_reason'::text, 'DUPLICATE_TASK', 'expiration records duplicate reason');
 select is((select assignee_id from public.occurrences where id = :'occ_dup_a'), :'u_a', 'failed acceptance does not modify requester occurrence');
 select is((select assignee_id from public.occurrences where id = :'occ_dup_b'), :'u_b', 'failed acceptance does not modify target occurrence');
 
@@ -543,8 +543,8 @@ select tests.act_as(:'u_b');
 select status as pa_status, expired_reason as pa_reason
 from public.respond_to_swap(:'req_pa', true)
 \gset
-select is(:'pa_status', 'expired', 'acceptance after date passed expires request');
-select is(:'pa_reason', 'DATE_PASSED', 'date expiration reason recorded');
+select is(:'pa_status'::text, 'expired', 'acceptance after date passed expires request');
+select is(:'pa_reason'::text, 'DATE_PASSED', 'date expiration reason recorded');
 select is((select assignee_id from public.occurrences where id = :'occ_pa_a'), :'u_a', 'expired acceptance leaves occurrences untouched');
 select is((select assignee_id from public.occurrences where id = :'occ_pa_b'), :'u_b', 'expired acceptance leaves target occurrence untouched');
 

@@ -11,11 +11,11 @@ Deliver the "Hoy" tab: the signed-in member's own tasks for the current business
 
 ## Scope
 
-- [ ] `src/features/occurrences/`:
+- [x] `src/features/occurrences/`:
   - `api.ts`: `fetchMyOccurrencesForDate(date)` (own occurrences joined with task name; include `is_from_swap`, status, completion fields), `fetchMyUpcomingOccurrences(fromDate, days)` (next 7 days), `fetchMyOverdueOccurrences(beforeDate, limit)` (pending with date < today), `completeOccurrence(id)`, `uncompleteOccurrence(id)` (RPCs).
   - Hooks: `useMyDay(date)`, `useMyUpcoming(fromDate)`, `useMyOverdue(beforeDate)`, `useCompleteOccurrence()`, `useUncompleteOccurrence()`; mutations invalidate own day/upcoming/overdue, household calendar range queries, swap-related keys and history/compliance keys (so every view stays consistent). Implements pending state per occurrence id to disable its button and prevent double submits; surface mapped Spanish errors (e.g., day changed while the screen was open → show error and refetch). Optimistic updates are optional — if used, roll back on error.
   - Helper: derive UI state `completed | pending | overdue` from the occurrence and the business date (never rely on device timezone).
-- [ ] "Hoy" screen (`src/features/occurrences/components/today-screen.tsx` rendered by `(tabs)/today.tsx`):
+- [x] "Hoy" screen (`src/features/occurrences/components/today-screen.tsx` rendered by `(tabs)/today.tsx`):
   - Header with today's date in Spanish (e.g., "lunes, 21 de diciembre") and a short greeting/name of the current member.
   - **Pending section** ("Por hacer"): task cards with task name, "Intercambiada" badge when `is_from_swap`, and a completion control (accessible button/checkbox "Marcar como completada"). Tapping calls the RPC and shows pending state; on success the item moves to completed.
   - **Completed section** ("Completadas"): task cards with completed marker and the time if useful, plus "Desmarcar" action (calls `uncompleteOccurrence`; the server allows only same-day; after midnight it fails with a clear Spanish message and the list refreshes).
@@ -24,8 +24,8 @@ Deliver the "Hoy" tab: the signed-in member's own tasks for the current business
   - Empty states: no tasks today ("No tienes tareas para hoy"), no upcoming ("Sin tareas próximas"), no overdue (hide the section).
   - Loading state, error state with retry, pull-to-refresh; screen reacts to Realtime invalidations (task 15) so changes made by swaps/admin show up automatically.
   - When the business day changes while the app is open (app returns to foreground after midnight, or pull-to-refresh), "today" must recompute and refetch.
-- [ ] All copy via `src/i18n/es.ts`; accessible labels and states (`accessibilityState={{ checked }}` on completion controls); touch targets ≥ 44 dp; visual distinction pending/completed/overdue beyond color (icons + text).
-- [ ] Unit tests for the UI-state derivation and day-change logic using fixed dates in `America/Bogota`.
+- [x] All copy via `src/i18n/es.ts`; accessible labels and states (`accessibilityState={{ checked }}` on completion controls); touch targets ≥ 44 dp; visual distinction pending/completed/overdue beyond color (icons + text).
+- [x] Unit tests for the UI-state derivation and day-change logic using fixed dates in `America/Bogota`.
 
 ## Acceptance criteria
 

@@ -11,7 +11,7 @@ Implement Google-only sign-in end to end on the development build: AuthProvider,
 
 ## Scope
 
-- [ ] `src/providers/auth-provider.tsx`:
+- [x] `src/providers/auth-provider.tsx`:
   - State machine: `status: 'loading' | 'unauthenticated' | 'authenticated'`, `session`, `user`; expose `signInWithGoogle()` and `signOut()`.
   - On mount: `supabase.auth.getSession()`, then `onAuthStateChange` subscription to keep state in sync (handle token refresh events).
   - `signInWithGoogle()`:
@@ -24,16 +24,16 @@ Implement Google-only sign-in end to end on the development build: AuthProvider,
     - Map common failures (test user not allowed, redirect mismatch, network) to helpful Spanish messages; never log tokens.
   - `signOut()`: call `supabase.auth.signOut()`; hook for unregistering the push token will be added in task 22 (leave an extension point).
   - Consider warming up the browser (`WebBrowser.warmUpAsync`) on focus as per SDK guidance (optional).
-- [ ] Routing in `src/app/_layout.tsx`:
+- [x] Routing in `src/app/_layout.tsx`:
   - Wrap the app in `QueryClientProvider` and `AuthProvider`; keep the splash screen visible until auth initialization finishes (use `SplashScreen.preventAutoHideAsync` / `hideAsync` or `SplashScreenController` pattern), then hide it.
   - Use Expo Router `Stack.Protected` guards: signed-out users see `(auth)/login`; signed-in users are routed to the (temporary) household entry point. Task 14 adds the onboarding group and the full guard for "signed in without household". Do not use redirect loops in effects.
   - `+not-found.tsx` route with Spanish copy and a way back.
-- [ ] `src/app/(auth)/login.tsx` + screen component in `src/features/auth/components/`:
+- [x] `src/app/(auth)/login.tsx` + screen component in `src/features/auth/components/`:
   - Clean light design: app name "Sin Excusas", short Spanish tagline about organizing household tasks, Google sign-in button ("Continuar con Google") with the Google mark, loading state while opening/completing OAuth, inline error banner when sign-in fails, optional small note that only Google accounts are supported.
   - Accessible labels/roles; safe area; works on small screens.
   - All strings from `src/i18n/es.ts`.
-- [ ] Temporary signed-in placeholder screen (replaced in task 14) that shows the user's name/email and a working "Cerrar sesión" action, confirming the full session lifecycle.
-- [ ] Unit tests for any pure helpers introduced (e.g., callback URL parsing / error extraction).
+- [x] Temporary signed-in placeholder screen (replaced in task 14) that shows the user's name/email and a working "Cerrar sesión" action, confirming the full session lifecycle.
+- [x] Unit tests for any pure helpers introduced (e.g., callback URL parsing / error extraction).
 
 ## Acceptance criteria
 
